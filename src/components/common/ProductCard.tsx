@@ -39,6 +39,7 @@ export interface ProductCardItem {
     Descricao?: string;
     Preco?: number;
     Preco_promocional?: number;
+    Galeria?: any[];
   }>;
   Descricao?: string;
   Galeria?: any[];
@@ -57,11 +58,16 @@ export default function ProductCard({ product }: { product: ProductCardItem }) {
 
   const rootGaleria = Array.isArray(product.Galeria) ? product.Galeria : [];
 
+  // Fallback: produtos que só têm fotos dentro das Configurações (ex.: Adrix) e chegam sem expandir (ex.: "Veja também")
+  const cfgGaleria =
+    product.Configuracoes?.find((c) => Array.isArray(c?.Galeria) && c.Galeria.length > 0)?.Galeria || [];
+
   // 1ª foto da capa: Sempre a 1ª foto da galeria do produto (raiz ou da configuração expandida, ignorando campo Foto)
   const img1 =
     rootGaleria[0] ||
     galeria[0] ||
     miniatura ||
+    cfgGaleria[0] ||
     null;
 
   // 2ª foto para hover: Apenas se houver uma segunda foto na galeria do próprio item (nunca puxa de outra variação!)
