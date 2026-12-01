@@ -25,7 +25,8 @@ export default function Header({ globalData }: HeaderProps) {
     pathname?.startsWith("/busca") ||
     pathname?.startsWith("/projetos") ||
     pathname?.startsWith("/showroom") ||
-    pathname?.startsWith("/blog");
+    pathname?.startsWith("/blog") ||
+    pathname?.startsWith("/orcamentos");
   const lenis = useLenis();
 
   const [isScrolled, setIsScrolled] = useState(false);
