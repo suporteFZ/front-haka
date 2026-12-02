@@ -108,17 +108,18 @@ export default function Footer({ globalData }: FooterProps) {
                     href={link}
                     aria-label={nome}
                     {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:border-white hover:bg-white/10 transition-all"
+                    className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center overflow-hidden hover:border-white hover:bg-white/10 transition-all"
                   >
                     {iconeUrl ? (
-                      // Ícone enviado no Strapi (Footer > Redes sociais > Icone)
+                      // Ícone enviado no Strapi (Footer > Redes sociais > Icone). Os SVGs já vêm como
+                      // "selo" (círculo + símbolo com margem interna), então ocupam o botão inteiro.
                       <Image
                         src={iconeUrl}
                         alt=""
-                        width={18}
-                        height={18}
+                        width={40}
+                        height={40}
                         unoptimized={iconeUrl.toLowerCase().split("?")[0].endsWith(".svg")}
-                        className="w-[18px] h-[18px] object-contain"
+                        className="w-full h-full object-contain"
                       />
                     ) : (
                       // Sem ícone cadastrado: ícone genérico

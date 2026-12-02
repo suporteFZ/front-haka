@@ -199,10 +199,24 @@ export default async function Home() {
         <FeaturedCategories data={Categoria} />
       )}
 
+      {/* SEÇÃO MAIS VENDIDAS */}
+      <BestSellers data={homeData.Mais_vendidos} products={bestSellers} />
+
+         {/* SEÇÃO PRODUTO DESTAQUE */}
+      {homeData.Produto_destaque && (
+        <FeaturedProduct data={homeData.Produto_destaque} />
+      )}
+
       {/* SEÇÃO VÍDEOS CURTOS */}
       {Videos_curtos && (
         <ShortVideos data={Videos_curtos} />
       )}
+
+      {/* SEÇÃO CATÁLOGO (abaixo do produto destaque) */}
+      {homeData.Catalogo && (
+        <Catalog data={homeData.Catalogo} products={catalogProducts} />
+      )}
+
 
       {/* SEÇÃO FEEDBACKS */}
       {homeData.Feedbacks && (
@@ -211,19 +225,6 @@ export default async function Home() {
 
       {/* SEÇÃO CHAMADA DE PROJETOS / PORTFÓLIO */}
       <ProjectsCall data={homeData.Projetos} featuredProjects={featuredProjects} />
-
-      {/* SEÇÃO PRODUTO DESTAQUE */}
-      {homeData.Produto_destaque && (
-        <FeaturedProduct data={homeData.Produto_destaque} />
-      )}
-
-      {/* SEÇÃO CATÁLOGO (abaixo do produto destaque) */}
-      {homeData.Catalogo && (
-        <Catalog data={homeData.Catalogo} products={catalogProducts} />
-      )}
-
-      {/* SEÇÃO MAIS VENDIDAS */}
-      <BestSellers data={homeData.Mais_vendidos} products={bestSellers} />
 
       {/* SEÇÃO BLOG (4 CARDS: FOTO, TÍTULO E RESUMO) - SÓ APARECE SE HOUVER POSTS CADASTRADOS */}
       {latestPosts && latestPosts.length > 0 && (
