@@ -95,19 +95,45 @@ export default function Footer({ globalData }: FooterProps) {
 
             {/* Coluna 3: Redes Sociais */}
             <div className="flex items-center justify-start md:justify-end gap-4">
-              {Footer.redes_sociais?.map((rede: any, idx: number) => (
-                <Link key={rede.id} href={rede.Link_rede || "/"} className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white hover:text-black transition-all">
-                  {/* Ícone genérico de rede social */}
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="m4.93 4.93 4.24 4.24"></path>
-                    <path d="m14.83 9.17 4.24-4.24"></path>
-                    <path d="m14.83 14.83 4.24 4.24"></path>
-                    <path d="m9.17 14.83-4.24 4.24"></path>
-                    <circle cx="12" cy="12" r="4"></circle>
-                  </svg>
-                </Link>
-              ))}
+              {Footer.redes_sociais?.map((rede: any) => {
+                const iconeUrl = getStrapiMedia(rede.Icone?.url);
+                const link = rede.Link_rede || "/";
+                const externo = /^https?:\/\//.test(link);
+                // Nome acessível: texto alternativo da imagem ou o domínio do link (ex.: instagram)
+                const dominio = externo ? link.replace(/^https?:\/\/(www\.)?/, "").split(/[./]/)[0] : "";
+                const nome = rede.Icone?.alternativeText || dominio || "Rede social";
+                return (
+                  <Link
+                    key={rede.id}
+                    href={link}
+                    aria-label={nome}
+                    {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:border-white hover:bg-white/10 transition-all"
+                  >
+                    {iconeUrl ? (
+                      // Ícone enviado no Strapi (Footer > Redes sociais > Icone)
+                      <Image
+                        src={iconeUrl}
+                        alt=""
+                        width={18}
+                        height={18}
+                        unoptimized={iconeUrl.toLowerCase().split("?")[0].endsWith(".svg")}
+                        className="w-[18px] h-[18px] object-contain"
+                      />
+                    ) : (
+                      // Sem ícone cadastrado: ícone genérico
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m4.93 4.93 4.24 4.24"></path>
+                        <path d="m14.83 9.17 4.24-4.24"></path>
+                        <path d="m14.83 14.83 4.24 4.24"></path>
+                        <path d="m9.17 14.83-4.24 4.24"></path>
+                        <circle cx="12" cy="12" r="4"></circle>
+                      </svg>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
