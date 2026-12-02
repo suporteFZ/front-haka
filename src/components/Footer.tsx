@@ -85,11 +85,21 @@ export default function Footer({ globalData }: FooterProps) {
             {/* Coluna 2: Menu */}
             <div className="flex flex-col md:items-center justify-center">
               <nav className="flex flex-col md:flex-row gap-4 md:gap-8 font-sans text-sm font-medium text-left">
-                {Footer.menu_links?.map((link: any) => (
-                  <Link key={link.id} href="/" className="hover:text-stone-300 transition-colors">
-                    {link.Nome}
-                  </Link>
-                ))}
+                {Footer.menu_links?.map((link: any) => {
+                  // Campo "Link Direto" do item (Footer > Colunas de Links do Menu)
+                  const href = link.Link?.trim() || "/";
+                  const externo = /^https?:\/\//.test(href);
+                  return (
+                    <Link
+                      key={link.id}
+                      href={href}
+                      {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="hover:text-stone-300 transition-colors"
+                    >
+                      {link.Nome}
+                    </Link>
+                  );
+                })}
               </nav>
             </div>
 
