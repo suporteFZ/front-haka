@@ -379,6 +379,14 @@ function VideoItem({
   const thumbUrl = getStrapiMedia(item.Thumbnail?.url);
   const [isActuallyActive, setIsActuallyActive] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
+  // Sem thumbnail cadastrada: usa o 1º frame do próprio vídeo (carregado só quando a seção entra na tela)
+  const [shouldLoadFramePoster, setShouldLoadFramePoster] = useState(false);
+
+  useEffect(() => {
+    if (isSectionVisible && !thumbUrl && videoUrl) {
+      setShouldLoadFramePoster(true);
+    }
+  }, [isSectionVisible, thumbUrl, videoUrl]);
 
   useEffect(() => {
     const checkActive = () => {
@@ -455,6 +463,17 @@ function VideoItem({
           src={thumbUrl}
           alt="Thumbnail"
           loading="lazy"
+          className="w-full h-full object-cover rounded-[16px] md:rounded-[24px] pointer-events-none"
+        />
+      ) : shouldLoadFramePoster && videoUrl ? (
+        // "#t=0.1" faz o navegador (inclusive Safari/iOS) exibir o 1º frame em vez de um quadro preto
+        <video
+          src={`${videoUrl}#t=0.1`}
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
           className="w-full h-full object-cover rounded-[16px] md:rounded-[24px] pointer-events-none"
         />
       ) : (
