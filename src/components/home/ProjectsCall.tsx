@@ -182,12 +182,12 @@ export default function ProjectsCall({ data, featuredProjects }: ProjectsCallPro
       ? data.projetos
       : [];
 
-  const projects: ProjetoItem[] = [...strapiProjects];
-
-  // Apenas se não houver NENHUM projeto no Strapi, usa os fallbacks como demonstração
-  if (projects.length === 0) {
-    projects.push(...FALLBACK_PROJECTS);
+  // Sem projetos cadastrados no Strapi: esconde a seção inteira (não usa mais os projetos de demonstração)
+  if (strapiProjects.length === 0) {
+    return null;
   }
+
+  const projects: ProjetoItem[] = [...strapiProjects];
 
   // Limita estritamente aos 2 últimos projetos postados
   const displayProjects = projects.slice(0, 2);

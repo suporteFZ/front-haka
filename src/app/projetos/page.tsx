@@ -1,7 +1,8 @@
 import React from "react";
 import { Metadata } from "next";
 import { getStrapiURL } from "@/utils/api";
-import { ProjetoItem, CategoriaProjetoItem, FALLBACK_PROJECTS } from "@/data/projects";
+import { notFound } from "next/navigation";
+import { ProjetoItem, CategoriaProjetoItem } from "@/data/projects";
 import ProjectsView from "@/components/projetos/ProjectsView";
 
 import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
@@ -49,11 +50,7 @@ async function getProjetosPageData(): Promise<{
       ),
     ]);
 
-    let categories: CategoriaProjetoItem[] = [
-      { id: 1, Nome: "SICREDI", slug: "sicredi" },
-      { id: 2, Nome: "PRIMATO", slug: "primato" },
-      { id: 3, Nome: "CORPORATIVO", slug: "corporativo" },
-    ];
+    let categories: CategoriaProjetoItem[] = [];
 
     if (categoriasRes.ok) {
       const catJson = await categoriasRes.json();
@@ -62,41 +59,23 @@ async function getProjetosPageData(): Promise<{
       }
     }
 
-    let projetos = FALLBACK_PROJECTS;
+    let projetos: ProjetoItem[] = [];
     if (projetosRes.ok) {
       const json = await projetosRes.json();
       if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
         projetos = json.data.map((item: any) => {
-          const fallback = FALLBACK_PROJECTS.find((p) => p.slug === item.slug);
           const depoimentoObj = item.Depoimento || {};
           return {
-            ...fallback,
             ...item,
             Desafio:
               item.Desafio ||
               (typeof item.Texto === "string" ? item.Texto : null) ||
-              fallback?.Desafio ||
               item.Descricao_curta,
-            Itens:
-              Array.isArray(item.Itens) && item.Itens.length > 0
-                ? item.Itens
-                : fallback?.Itens,
-            categorias:
-              Array.isArray(item.categorias) && item.categorias.length > 0
-                ? item.categorias
-                : fallback?.categorias,
-            Depoimento_texto:
-              depoimentoObj.Texto ||
-              item.Depoimento_texto ||
-              fallback?.Depoimento_texto,
-            Depoimento_autor:
-              depoimentoObj.Autor ||
-              item.Depoimento_autor ||
-              fallback?.Depoimento_autor,
-            Depoimento_cargo:
-              depoimentoObj.Cargo ||
-              item.Depoimento_cargo ||
-              fallback?.Depoimento_cargo,
+            Itens: Array.isArray(item.Itens) ? item.Itens : [],
+            categorias: Array.isArray(item.categorias) ? item.categorias : [],
+            Depoimento_texto: depoimentoObj.Texto || item.Depoimento_texto,
+            Depoimento_autor: depoimentoObj.Autor || item.Depoimento_autor,
+            Depoimento_cargo: depoimentoObj.Cargo || item.Depoimento_cargo,
           };
         });
       }
@@ -112,12 +91,8 @@ async function getProjetosPageData(): Promise<{
   } catch (error) {
     console.error("Erro ao buscar dados da página de projetos:", error);
     return {
-      projetos: FALLBACK_PROJECTS,
-      categories: [
-        { id: 1, Nome: "SICREDI", slug: "sicredi" },
-        { id: 2, Nome: "PRIMATO", slug: "primato" },
-        { id: 3, Nome: "CORPORATIVO", slug: "corporativo" },
-      ],
+      projetos: [],
+      categories: [],
       headerData: null,
     };
   }
@@ -130,6 +105,11 @@ interface ProjetosPageProps {
 export default async function ProjetosPage({ searchParams }: ProjetosPageProps) {
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const { projetos, categories, headerData } = await getProjetosPageData();
+
+  // Enquanto não houver projetos cadastrados no Strapi, a página fica oculta (404)
+  if (projetos.length === 0) {
+    notFound();
+  }
 
   const breadcrumbs = [
     { name: "Início", url: "/" },

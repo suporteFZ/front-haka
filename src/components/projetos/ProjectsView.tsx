@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { getStrapiMedia } from "@/utils/api";
-import { ProjetoItem, CategoriaProjetoItem } from "@/data/projects";
+import { ProjetoItem, CategoriaProjetoItem, ItemEntregavel } from "@/data/projects";
 import { useLenis } from "lenis/react";
 
 interface ProjectsViewProps {
@@ -140,7 +140,7 @@ export default function ProjectsView({
     if (categories && categories.length > 0) {
       return categories.map((c) => c.Nome.toUpperCase().trim());
     }
-    const defaultTags = ["SICREDI", "PRIMATO", "CORPORATIVO"];
+    const defaultTags: string[] = [];
     const dynamicTags: string[] = [];
     projects.forEach((p) => {
       if (Array.isArray(p.categorias) && p.categorias.length > 0) {
@@ -274,40 +274,35 @@ export default function ProjectsView({
     selectedProject?.Descricao_curta ||
     "";
 
-  const deliverables =
+  const deliverables: ItemEntregavel[] =
     Array.isArray(selectedProject?.Itens) && selectedProject.Itens.length > 0
       ? selectedProject.Itens
       : [
           {
-            Titulo: selectedProject?.Item_1_titulo || "50+ Cadeiras",
-            Subtitulo: selectedProject?.Item_1_subtitulo || "Modelo Ergonômico Premium",
+            Titulo: selectedProject?.Item_1_titulo || "",
+            Subtitulo: selectedProject?.Item_1_subtitulo || "",
           },
           {
-            Titulo: selectedProject?.Item_2_titulo || "20 Mesas Reguláveis",
-            Subtitulo: selectedProject?.Item_2_subtitulo || "Estações de Trabalho Ativas",
+            Titulo: selectedProject?.Item_2_titulo || "",
+            Subtitulo: selectedProject?.Item_2_subtitulo || "",
           },
           {
-            Titulo: selectedProject?.Item_3_titulo || "800 m² Planejados",
-            Subtitulo: selectedProject?.Item_3_subtitulo || "Área Total de Conforto Otimizado",
+            Titulo: selectedProject?.Item_3_titulo || "",
+            Subtitulo: selectedProject?.Item_3_subtitulo || "",
           },
-        ];
+        ].filter((item) => item.Titulo); // sem textos de exemplo: só mostra itens preenchidos no Strapi
 
   const depoimentoTexto =
     selectedProject?.Depoimento?.Texto ||
-    selectedProject?.Depoimento_texto ||
-    (selectedProject?.slug === "nova-agencia-sicredi"
-      ? "A HAKA transformou nosso escritório de forma completa. O conforto das novas estações de trabalho e o design das cadeiras ergonômicas elevaram a produtividade e o bem-estar da nossa equipe em 30%."
-      : null);
+    selectedProject?.Depoimento_texto;
 
   const depoimentoAutor =
     selectedProject?.Depoimento?.Autor ||
-    selectedProject?.Depoimento_autor ||
-    (selectedProject?.slug === "nova-agencia-sicredi" ? "Carlos Mendes" : null);
+    selectedProject?.Depoimento_autor;
 
   const depoimentoCargo =
     selectedProject?.Depoimento?.Cargo ||
-    selectedProject?.Depoimento_cargo ||
-    (selectedProject?.slug === "nova-agencia-sicredi" ? "CEO, Sicredi" : null);
+    selectedProject?.Depoimento_cargo;
 
   const bannerImageUrl =
     headerData?.Imagem_banner?.url
