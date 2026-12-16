@@ -20,6 +20,8 @@ export interface ProductCardItem {
   configurationName?: string;
   /** Quantas configurações (acabamentos) foram agrupadas neste card (mesmo modelo) */
   variantCount?: number;
+  /** Texto do agrupamento: "N modelos" ou "N acabamentos" (vem de expandProductsForListing) */
+  variantLabel?: string;
   categoria?: { id: number | string; documentId?: string; Nome?: string; slug?: string };
   categorias?: Array<{ id: number | string; documentId?: string; Nome?: string; slug?: string }>;
   Variacoes?: Array<{
@@ -184,10 +186,10 @@ export default function ProductCard({ product }: { product: ProductCardItem }) {
           </p>
         )}
 
-        {/* Modelo agrupado: quantos acabamentos existem (todos ficam na página do produto) */}
-        {product.variantCount && product.variantCount > 1 ? (
+        {/* Linha agrupada: quantos modelos/acabamentos existem (todos ficam na página do produto) */}
+        {product.variantLabel ? (
           <span className="text-[10px] md:text-[12px] font-sans font-medium text-[#000000]">
-            {product.variantCount} acabamentos
+            {product.variantLabel}
           </span>
         ) : null}
 

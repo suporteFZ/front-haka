@@ -1,7 +1,7 @@
 /**
  * Regras de catálogo compartilhadas por listagens, busca e PDP.
- * Principal: expandProductsForListing() transforma cada modelo de um produto em um card próprio.
- * Configurações com o mesmo Nome (mesmo modelo, só muda o acabamento) viram UM card (variantCount).
+ * Principal: expandProductsForListing() gera UM card por produto (linha), juntando todas as
+ * configurações (modelos e acabamentos), com "N modelos" / "N acabamentos" (variantLabel).
  * Ver docs/05-funcionalidades/listagem-busca.md e docs/adr/0003-configuracao-vira-card.md
  */
 /**
@@ -167,22 +167,23 @@ export function expandProductsForListing(
         });
       }
 
-      // Agrupa configurações com o mesmo Nome (mesmo modelo, acabamentos diferentes) em UM card.
-      // Ex.: Aura tem 6 configurações "Aura - Giratória Multitask" que só mudam o acabamento → 1 card.
+      // UM card por produto (linha): todas as configurações (modelos e acabamentos) entram no mesmo card.
+      // Ex.: Yon tem 6 configurações com nomes diferentes → 1 card "Yon" com "6 modelos";
+      // Aura tem 6 configurações com o mesmo nome → 1 card "Aura - Giratória Multitask" com "6 acabamentos".
       // As variações continuam todas na página do produto (seletor de modelo/configuração).
-      const modelGroups = new Map<string, any[]>();
-      targetConfigs.forEach((c: any) => {
-        const key = String(c?.Nome || "").trim().toLowerCase();
-        if (!modelGroups.has(key)) modelGroups.set(key, []);
-        modelGroups.get(key)!.push(c);
-      });
-
-      Array.from(modelGroups.values()).forEach((groupCfgs: any[], idx: number) => {
-        // Card usa a 1ª configuração do grupo que tem foto (ou a 1ª do grupo, se nenhuma tiver)
+      [targetConfigs].forEach((groupCfgs: any[], idx: number) => {
+        // Card usa a 1ª configuração que tem foto (ou a 1ª, se nenhuma tiver)
         const cfg =
           groupCfgs.find((c: any) => Array.isArray(c.Galeria) && c.Galeria.some((img: any) => img?.url)) ||
           groupCfgs[0];
         const variantCount = groupCfgs.length;
+        const modelCount = new Set(groupCfgs.map((c: any) => String(c?.Nome || "").trim().toLowerCase())).size;
+        const variantLabel =
+          variantCount <= 1
+            ? undefined
+            : modelCount > 1
+            ? `${modelCount} modelos`
+            : `${variantCount} acabamentos`;
 
         const rootGaleria = Array.isArray(product.Galeria) ? product.Galeria : [];
 
@@ -205,10 +206,14 @@ export function expandProductsForListing(
           cardGaleria = rootGaleria;
         }
 
-        // Limpa o nome para não duplicar se a opção já contiver o nome do produto
-        const configTitle = cfg.Nome.toLowerCase().includes(product.Nome.toLowerCase())
-          ? cfg.Nome
-          : `${product.Nome} — ${cfg.Nome}`;
+        // Título: com vários modelos, o nome da linha (produto); com um só modelo, o nome dele
+        // (limpo para não duplicar se a opção já contiver o nome do produto)
+        const configTitle =
+          modelCount > 1
+            ? product.Nome
+            : cfg.Nome.toLowerCase().includes(product.Nome.toLowerCase())
+            ? cfg.Nome
+            : `${product.Nome} — ${cfg.Nome}`;
 
         const params = new URLSearchParams();
         params.set("config", cfg.Nome);
@@ -267,6 +272,7 @@ export function expandProductsForListing(
           configurationName: cfg.Nome,
           configurationId: cfg.id,
           variantCount,
+          variantLabel,
         });
       });
     } else {
