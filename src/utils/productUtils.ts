@@ -1,7 +1,7 @@
 /**
  * Regras de catálogo compartilhadas por listagens, busca e PDP.
- * Principal: expandProductsForListing() transforma cada Configuração (modelo) de um
- * produto em um card próprio, com categoria e galeria da configuração.
+ * Principal: expandProductsForListing() transforma cada modelo de um produto em um card próprio.
+ * Configurações com o mesmo Nome (mesmo modelo, só muda o acabamento) viram UM card (variantCount).
  * Ver docs/05-funcionalidades/listagem-busca.md e docs/adr/0003-configuracao-vira-card.md
  */
 /**
@@ -167,9 +167,24 @@ export function expandProductsForListing(
         });
       }
 
-      targetConfigs.forEach((cfg: any, idx: number) => {
+      // Agrupa configurações com o mesmo Nome (mesmo modelo, acabamentos diferentes) em UM card.
+      // Ex.: Aura tem 6 configurações "Aura - Giratória Multitask" que só mudam o acabamento → 1 card.
+      // As variações continuam todas na página do produto (seletor de modelo/configuração).
+      const modelGroups = new Map<string, any[]>();
+      targetConfigs.forEach((c: any) => {
+        const key = String(c?.Nome || "").trim().toLowerCase();
+        if (!modelGroups.has(key)) modelGroups.set(key, []);
+        modelGroups.get(key)!.push(c);
+      });
+
+      Array.from(modelGroups.values()).forEach((groupCfgs: any[], idx: number) => {
+        // Card usa a 1ª configuração do grupo que tem foto (ou a 1ª do grupo, se nenhuma tiver)
+        const cfg =
+          groupCfgs.find((c: any) => Array.isArray(c.Galeria) && c.Galeria.some((img: any) => img?.url)) ||
+          groupCfgs[0];
+        const variantCount = groupCfgs.length;
+
         const rootGaleria = Array.isArray(product.Galeria) ? product.Galeria : [];
-        const cfgGaleria = Array.isArray(cfg.Galeria) && cfg.Galeria.length > 0 ? cfg.Galeria : [];
 
         // Fotos exclusivas desta configuração específica: APENAS do campo Galeria (ignora campo Foto)
         const cfgPhotos: any[] = [];
@@ -201,10 +216,30 @@ export function expandProductsForListing(
           params.set("cfgId", String(cfg.id));
         }
 
-        const cfgCats = getEntityCategories(cfg);
+        // Categorias do card: união das categorias próprias das configurações do grupo; sem nenhuma, herda do produto
+        const cfgCatsMap = new Map<string, any>();
+        groupCfgs.forEach((c: any) => {
+          getEntityCategories(c).forEach((cat: any) => {
+            const k = String(cat.slug || cat.id || cat.Nome);
+            if (!cfgCatsMap.has(k)) cfgCatsMap.set(k, cat);
+          });
+        });
+        const cfgCats = Array.from(cfgCatsMap.values());
         const prodCats = getEntityCategories(product);
         const effectiveCats = cfgCats.length > 0 ? cfgCats : prodCats;
         const primaryCategoria = effectiveCats[0] || null;
+
+        // Menor preço entre as variações do grupo (sem preço → usa o do produto; o card mostra "Sob consulta" se nada)
+        const minOf = (field: string) => {
+          const vals = groupCfgs.map((c: any) => Number(c?.[field] || 0)).filter((v: number) => v > 0);
+          return vals.length > 0 ? Math.min(...vals) : undefined;
+        };
+
+        // Texto de apoio: com 1 variação, o acabamento dela; com várias, o subtítulo do produto
+        const supportText =
+          variantCount > 1
+            ? product.Subtitulo || cfg.Descricao
+            : cfg.Descricao || product.Subtitulo;
 
         // Limpa payloads pesados para não inflar o HTML da página (otimização crítica de payload e Schema.org)
         result.push({
@@ -213,10 +248,10 @@ export function expandProductsForListing(
           documentId: product.documentId,
           Nome: configTitle,
           slug: `${product.slug}?${params.toString()}`,
-          Subtitulo: cfg.Descricao || product.Subtitulo,
-          Descricao: cfg.Descricao || product.Subtitulo,
-          Preco: cfg.Preco || product.Preco,
-          Preco_promocional: cfg.Preco_promocional || product.Preco_promocional,
+          Subtitulo: supportText,
+          Descricao: supportText,
+          Preco: minOf("Preco") || product.Preco,
+          Preco_promocional: minOf("Preco_promocional") || product.Preco_promocional,
           Preco_diferenciado: product.Preco_diferenciado,
           Parcelas: product.Parcelas,
           Ativo: product.Ativo !== false,
@@ -231,6 +266,7 @@ export function expandProductsForListing(
           isConfigurationCard: true,
           configurationName: cfg.Nome,
           configurationId: cfg.id,
+          variantCount,
         });
       });
     } else {

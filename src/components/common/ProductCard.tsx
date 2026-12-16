@@ -15,7 +15,11 @@ export interface ProductCardItem {
   Preco_promocional?: number;
   Parcelas?: number;
   Ativo?: boolean;
-  marca?: { Nome: string };
+  marca?: { Nome: string; slug?: string };
+  /** Nome da configuração quando o card veio de expandProductsForListing */
+  configurationName?: string;
+  /** Quantas configurações (acabamentos) foram agrupadas neste card (mesmo modelo) */
+  variantCount?: number;
   categoria?: { id: number | string; documentId?: string; Nome?: string; slug?: string };
   categorias?: Array<{ id: number | string; documentId?: string; Nome?: string; slug?: string }>;
   Variacoes?: Array<{
@@ -179,6 +183,13 @@ export default function ProductCard({ product }: { product: ProductCardItem }) {
             {product.Descricao || product.Subtitulo || product.Configuracoes?.[0]?.Descricao}
           </p>
         )}
+
+        {/* Modelo agrupado: quantos acabamentos existem (todos ficam na página do produto) */}
+        {product.variantCount && product.variantCount > 1 ? (
+          <span className="text-[10px] md:text-[12px] font-sans font-medium text-[#000000]">
+            {product.variantCount} acabamentos
+          </span>
+        ) : null}
 
         {/* Preço e Parcelas com mt-auto para alinhar horizontalmente todos os cards */}
         <div className="mt-auto pt-2 md:pt-3">

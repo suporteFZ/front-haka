@@ -99,9 +99,9 @@ export default function ProductListing({
   // Estados da Gaveta Mobile
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [isMobileSortOpen, setIsMobileSortOpen] = useState(false);
+  const [isMobileLinesOpen, setIsMobileLinesOpen] = useState(false);
   const [tempPriceRange, setTempPriceRange] = useState("all");
   const [tempBrand, setTempBrand] = useState("all");
-  const [tempCategories, setTempCategories] = useState<string[]>([]);
   const [tempColor, setTempColor] = useState("all");
   const [mobileExpandedSections, setMobileExpandedSections] = useState<{
     category: boolean;
@@ -129,7 +129,7 @@ export default function ProductListing({
 
   // Trava scroll da página quando gavetas mobile estiverem abertas
   useEffect(() => {
-    if (isMobileFilterOpen || isMobileSortOpen) {
+    if (isMobileFilterOpen || isMobileSortOpen || isMobileLinesOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -137,7 +137,7 @@ export default function ProductListing({
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isMobileFilterOpen, isMobileSortOpen]);
+  }, [isMobileFilterOpen, isMobileSortOpen, isMobileLinesOpen]);
 
   // Fecha dropdowns de desktop ao clicar fora
   useEffect(() => {
@@ -235,7 +235,7 @@ export default function ProductListing({
     // 2. Faixa de Preço
     if (selectedPriceRange !== "all") {
       const range = PRICE_RANGES.find((r) => r.id === selectedPriceRange);
-      if (range) {
+      if (range && range.min !== undefined && range.max !== undefined) {
         list = list.filter((p) => {
           let price = Number(p.Preco_promocional || p.Preco || 0);
           if (!price && p.Variacoes && Array.isArray(p.Variacoes)) {
@@ -354,6 +354,21 @@ export default function ProductListing({
     selectedCategories.length > 0 ||
     selectedColor !== "all" ||
     selectedSort !== "default";
+
+  // Filtros da gaveta (Faixa de Preço, Marcas, Cor). As Linhas têm botão próprio.
+  const hasActiveDrawerFilters =
+    selectedPriceRange !== "all" ||
+    (!brandSlug && selectedBrand !== "all") ||
+    selectedColor !== "all";
+
+  // Abre a gaveta de filtros do celular com os valores atuais
+  const openFiltersDrawer = () => {
+    setOpenDropdown(null);
+    setTempPriceRange(selectedPriceRange);
+    setTempBrand(selectedBrand);
+    setTempColor(selectedColor);
+    setIsMobileFilterOpen(true);
+  };
 
   const handleClearFilters = () => {
     setSelectedPriceRange("all");
@@ -513,7 +528,7 @@ export default function ProductListing({
             </div>
           )}
 
-          {/* Dropdown: Categorias / Subcategorias (Múltipla Escolha) */}
+          {/* Botão LINHAS (subcategorias/linhas de produto, múltipla escolha) */}
           {availableCategories.length > 0 && (
             <div className="relative">
               <button
@@ -534,12 +549,10 @@ export default function ProductListing({
               >
                 <span>
                   {selectedCategories.length === 0
-                    ? categorySlug
-                      ? "Subcategorias"
-                      : "Categorias"
+                    ? "Linhas"
                     : selectedCategories.length === 1
                     ? availableCategories.find((c) => c.slug === selectedCategories[0])?.Nome || "1 selecionada"
-                    : `${categorySlug ? "Subcategorias" : "Categorias"} (${selectedCategories.length})`}
+                    : `Linhas (${selectedCategories.length})`}
                 </span>
                 {selectedCategories.length > 0 && (
                   <span className="w-1.5 h-1.5 rounded-full bg-black inline-block ml-0.5" />
@@ -580,7 +593,7 @@ export default function ProductListing({
                       }`}
                     >
                       <span>
-                        {categorySlug ? "Todas as subcategorias" : "Todas as categorias"}
+                        Todas as linhas
                       </span>
                       <span className="text-[11px] text-stone-400">
                         ({allProductsCatalog.length})
@@ -644,13 +657,14 @@ export default function ProductListing({
                       }}
                       className="px-4 py-1.5 bg-black text-white text-[12px] font-medium font-sans rounded-lg hover:bg-stone-800 transition-colors cursor-pointer shadow-sm"
                     >
-                      Aplicar filtros
+                      Aplicar
                     </button>
                   </div>
                 </div>
               )}
             </div>
           )}
+
 
           {/* Dropdown: Cor */}
           <div className="relative">
@@ -795,23 +809,17 @@ export default function ProductListing({
         {/* ========================================================================= */}
         {/* BARRA DE FILTROS MOBILE (Filtros na esquerda, Ordenar por na direita)     */}
         {/* ========================================================================= */}
-        <div className="flex md:hidden items-center justify-between w-full">
+        <div className="grid grid-cols-3 md:hidden items-center w-full">
           {/* Botão Filtros */}
           <button
             type="button"
-            onClick={() => {
-              setTempPriceRange(selectedPriceRange);
-              setTempBrand(selectedBrand);
-              setTempCategories(selectedCategories);
-              setTempColor(selectedColor);
-              setIsMobileFilterOpen(true);
-            }}
-            className={`flex items-center gap-1.5 text-[14px] font-sans cursor-pointer transition-colors ${
-              hasActiveFilters ? "font-bold text-black" : "text-black"
+            onClick={openFiltersDrawer}
+            className={`justify-self-start flex items-center gap-1.5 text-[14px] font-sans cursor-pointer transition-colors ${
+              hasActiveDrawerFilters ? "font-bold text-black" : "text-black"
             }`}
           >
             <span>Filtros</span>
-            {hasActiveFilters && (
+            {hasActiveDrawerFilters && (
               <span className="w-2 h-2 rounded-full bg-black inline-block" />
             )}
             <svg
@@ -829,11 +837,44 @@ export default function ProductListing({
             </svg>
           </button>
 
+          {/* Botão Linhas (centralizado; oculto quando não há linhas) */}
+          {availableCategories.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDraftCategories(selectedCategories);
+                setIsMobileLinesOpen(true);
+              }}
+              className={`justify-self-center flex items-center gap-1.5 text-[14px] font-sans cursor-pointer transition-colors ${
+                selectedCategories.length > 0 ? "font-bold text-black" : "text-black"
+              }`}
+            >
+              <span>
+                {selectedCategories.length > 0 ? `Linhas (${selectedCategories.length})` : "Linhas"}
+              </span>
+              <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-stone-700"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+            </button>
+          ) : (
+            <span />
+          )}
+
           {/* Botão Ordenar por */}
           <button
             type="button"
             onClick={() => setIsMobileSortOpen(true)}
-            className="flex items-center gap-1.5 text-[14px] font-sans text-black cursor-pointer"
+            className="justify-self-end flex items-center gap-1.5 text-[14px] font-sans text-black cursor-pointer"
           >
             <span>Ordenar por</span>
             <svg
@@ -1252,114 +1293,7 @@ export default function ProductListing({
             </div>
           )}
 
-          {/* Seção Dropdown: Categorias / Subcategorias (Múltipla Escolha) */}
-          {availableCategories.length > 0 && (
-            <div className="flex flex-col py-3">
-              <button
-                type="button"
-                onClick={() => toggleMobileSection("category")}
-                className="w-full flex items-center justify-between py-2 text-left cursor-pointer group"
-              >
-                <div className="flex flex-col">
-                  <span className="text-[15px] font-heading font-semibold text-black">
-                    {categorySlug ? "Subcategorias" : "Categorias"}
-                  </span>
-                  {tempCategories.length > 0 && (
-                    <span className="text-[12px] font-sans text-stone-500 mt-0.5">
-                      {tempCategories.length === 1
-                        ? availableCategories.find((c) => c.slug === tempCategories[0])?.Nome || "1 selecionada"
-                        : `${tempCategories.length} selecionadas`}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  {tempCategories.length > 0 && (
-                    <span className="w-2 h-2 rounded-full bg-black inline-block" />
-                  )}
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`text-stone-500 transition-transform duration-300 ease-out ${
-                      mobileExpandedSections.category ? "rotate-180" : ""
-                    }`}
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </div>
-              </button>
-
-              <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                  mobileExpandedSections.category
-                    ? "grid-rows-[1fr] opacity-100"
-                    : "grid-rows-[0fr] opacity-0 pointer-events-none"
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <div
-                    data-lenis-prevent
-                    className="pt-2 pb-1 max-h-64 overflow-y-auto pr-1 flex flex-col gap-2 cart-scroll"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setTempCategories([])}
-                      className={`flex items-center justify-between px-4 py-3 rounded-xl border text-[13px] font-sans transition-all text-left cursor-pointer ${
-                        tempCategories.length === 0
-                          ? "border-black bg-stone-50 font-semibold text-black"
-                          : "border-stone-200 text-stone-700 hover:border-stone-300"
-                      }`}
-                    >
-                      <span>
-                        {categorySlug ? "Todas as subcategorias" : "Todas as categorias"}
-                      </span>
-                      <span className="text-[11px] text-stone-400">
-                        ({allProductsCatalog.length})
-                      </span>
-                    </button>
-
-                    {availableCategories.map((cat) => {
-                      const isSelected = tempCategories.includes(cat.slug);
-                      return (
-                        <label
-                          key={cat.slug}
-                          className={`flex items-center justify-between px-4 py-3 rounded-xl border text-[13px] font-sans transition-all text-left cursor-pointer select-none ${
-                            isSelected
-                              ? "border-black bg-stone-50 font-semibold text-black"
-                              : "border-stone-200 text-stone-700 hover:border-stone-300"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => {
-                                setTempCategories((prev) =>
-                                  prev.includes(cat.slug)
-                                    ? prev.filter((s) => s !== cat.slug)
-                                    : [...prev, cat.slug]
-                                );
-                              }}
-                              className="w-4 h-4 rounded border-stone-300 text-black focus:ring-black cursor-pointer accent-black shrink-0"
-                            />
-                            <span className="truncate">{cat.Nome}</span>
-                          </div>
-                          <span className="text-[11px] text-stone-400 shrink-0 ml-2">
-                            ({cat.count})
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Linhas (subcategorias) ficam no botão próprio "Linhas", fora desta gaveta */}
 
           {/* Seção Dropdown: Cor */}
           {availableColors.length > 0 && (
@@ -1480,11 +1414,9 @@ export default function ProductListing({
             onClick={() => {
               setTempPriceRange("all");
               setTempBrand("all");
-              setTempCategories([]);
               setTempColor("all");
               setSelectedPriceRange("all");
               setSelectedBrand("all");
-              setSelectedCategories([]);
               setSelectedColor("all");
               setIsMobileFilterOpen(false);
             }}
@@ -1497,7 +1429,6 @@ export default function ProductListing({
             onClick={() => {
               setSelectedPriceRange(tempPriceRange);
               setSelectedBrand(tempBrand);
-              setSelectedCategories(tempCategories);
               setSelectedColor(tempColor);
               setIsMobileFilterOpen(false);
             }}
@@ -1583,6 +1514,116 @@ export default function ProductListing({
               )}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* BOTTOM SHEET DE LINHAS (CELULAR): múltipla escolha, Limpar / Aplicar      */}
+      {/* ========================================================================= */}
+      <div
+        className={`md:hidden fixed inset-0 bg-black/60 z-[70] transition-opacity duration-300 ${
+          isMobileLinesOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={() => setIsMobileLinesOpen(false)}
+      />
+      <div
+        data-lenis-prevent
+        className={`md:hidden fixed bottom-0 left-0 right-0 max-h-[80vh] bg-white rounded-t-2xl z-[80] transform transition-transform duration-300 ease-out flex flex-col shadow-xl ${
+          isMobileLinesOpen ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="flex items-center justify-between p-5 pb-4 border-b border-stone-100 flex-shrink-0">
+          <h3 className="text-[17px] font-heading font-bold text-black">Linhas</h3>
+          <button
+            type="button"
+            onClick={() => setIsMobileLinesOpen(false)}
+            aria-label="Fechar linhas"
+            className="p-1 cursor-pointer text-stone-600 hover:text-black"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-3 flex flex-col gap-2 cart-scroll">
+          <button
+            type="button"
+            onClick={() => setDraftCategories([])}
+            className={`flex items-center justify-between px-4 py-3 rounded-xl border text-[13px] font-sans transition-all text-left cursor-pointer ${
+              draftCategories.length === 0
+                ? "border-black bg-stone-50 font-semibold text-black"
+                : "border-stone-200 text-stone-700 hover:border-stone-300"
+            }`}
+          >
+            <span>Todas as linhas</span>
+            <span className="text-[11px] text-stone-400">({allProductsCatalog.length})</span>
+          </button>
+
+          {availableCategories.map((cat) => {
+            const isSelected = draftCategories.includes(cat.slug);
+            return (
+              <label
+                key={cat.slug}
+                className={`flex items-center justify-between px-4 py-3 rounded-xl border text-[13px] font-sans transition-all text-left cursor-pointer select-none ${
+                  isSelected
+                    ? "border-black bg-stone-50 font-semibold text-black"
+                    : "border-stone-200 text-stone-700 hover:border-stone-300"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => {
+                      setDraftCategories((prev) =>
+                        prev.includes(cat.slug)
+                          ? prev.filter((s) => s !== cat.slug)
+                          : [...prev, cat.slug]
+                      );
+                    }}
+                    className="w-4 h-4 rounded border-stone-300 text-black focus:ring-black cursor-pointer accent-black shrink-0"
+                  />
+                  <span className="truncate">{cat.Nome}</span>
+                </div>
+                <span className="text-[11px] text-stone-400 shrink-0 ml-2">({cat.count})</span>
+              </label>
+            );
+          })}
+        </div>
+
+        <div className="p-5 pb-8 border-t border-stone-200 bg-white flex items-center gap-3 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setDraftCategories([]);
+              setSelectedCategories([]);
+              setIsMobileLinesOpen(false);
+            }}
+            className="flex-1 py-3.5 px-4 rounded-full border border-black text-black bg-white hover:bg-stone-50 active:scale-[0.99] text-[13px] font-sans font-medium transition-all text-center cursor-pointer"
+          >
+            Limpar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategories(draftCategories);
+              setIsMobileLinesOpen(false);
+            }}
+            className="flex-1 py-3.5 px-4 rounded-full bg-black hover:bg-neutral-800 active:scale-[0.99] text-white text-[13px] font-sans font-medium transition-all text-center cursor-pointer"
+          >
+            Aplicar
+          </button>
         </div>
       </div>
     </div>
