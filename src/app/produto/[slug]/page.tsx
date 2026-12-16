@@ -365,18 +365,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ProductBanner product={product} />
           </div>
 
-          {/* 2. Player de Vídeo Institucional */}
-          <div className="w-full order-3 md:order-6 empty:hidden">
+          {/* 2. Player de Vídeo Institucional (no celular e no desktop fica no fim, antes do Compre Junto / Veja também) */}
+          <div className="w-full order-5 md:order-6 empty:hidden">
             <ProductVideo product={product} />
           </div>
 
           {/* 3. Informações em Drop / Componentes em Detalhes */}
-          <div className="w-full order-4 md:order-5 empty:hidden">
+          <div className="w-full order-3 md:order-5 empty:hidden">
             <ProductAccordion product={product} />
           </div>
 
           {/* 4. 50% Título e Texto + 50% Tabela Tabeada / Especificações Técnicas */}
-          <div className="w-full order-5 md:order-4 empty:hidden">
+          <div className="w-full order-4 md:order-4 empty:hidden">
             <ProductTechSpecs product={product} />
           </div>
 
