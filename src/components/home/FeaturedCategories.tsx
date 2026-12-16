@@ -53,7 +53,7 @@ export default function FeaturedCategories({ data }: FeaturedCategoriesProps) {
               <div
                 key={cat.id}
                 onMouseEnter={() => setActiveIndex(index)}
-                className="group relative overflow-hidden rounded-2xl transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] flex-none w-[60vw] sm:w-[320px] md:w-auto md:[flex:var(--desktop-flex)] snap-center"
+                className="group relative overflow-hidden rounded-2xl transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] flex-none w-[60vw] sm:w-[320px] aspect-[3/4] md:aspect-auto md:w-auto md:[flex:var(--desktop-flex)] snap-center"
                 style={{ "--desktop-flex": isActive ? 2.0625 : 1 } as React.CSSProperties}
               >
                 <Link href={`/categoria/${cat.slug}`} className="block w-full h-full">
@@ -67,12 +67,12 @@ export default function FeaturedCategories({ data }: FeaturedCategoriesProps) {
                     />
                   )}
 
-                  {/* Imagem Mobile (renderiza com altura livre baseada na proporção) */}
+                  {/* Imagem Mobile: ocupa 100% do card (altura fixa pela proporção 3/4), cortando as sobras com object-cover */}
                   {imgMobile && (
                     <img
                       src={imgMobile}
                       alt={cat.Nome}
-                      className="w-full h-auto block md:hidden transition-transform duration-700 md:group-hover:scale-105"
+                      className="absolute inset-0 w-full h-full object-cover block md:hidden"
                     />
                   )}
 
