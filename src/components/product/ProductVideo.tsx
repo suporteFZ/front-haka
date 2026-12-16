@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getStrapiMedia } from "@/utils/api";
 
 interface ProductVideoProps {
@@ -64,6 +64,69 @@ function parseVideoSource(rawUrl?: string, fileUrl?: string | null) {
   };
 }
 
+/**
+ * Iframe do YouTube/Vimeo montado só quando o quadro está perto da tela e já tem tamanho medido.
+ * O player do YouTube escolhe o tamanho na hora em que carrega: se o iframe nascer com outro
+ * tamanho (ex.: modo celular do DevTools, troca de aparelho), ele fica travado pequeno no canto.
+ * Com width/height explícitos e recriação quando a largura muda bastante, ele sempre ocupa o quadro.
+ */
+function ResponsiveEmbed({ src, title }: { src: string; title: string }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [isNear, setIsNear] = useState(false);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const w = Math.round(r.width);
+      const h = Math.round(r.height);
+      // Só atualiza (e recria o player) se a largura mudou de verdade
+      setSize((prev) => (prev && Math.abs(prev.w - w) < 40 ? prev : { w, h }));
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsNear(true);
+          measure();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    io.observe(el);
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+
+    return () => {
+      io.disconnect();
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <div ref={boxRef} className="w-full h-full">
+      {isNear && size && (
+        <iframe
+          key={size.w}
+          src={src}
+          title={title}
+          width={size.w}
+          height={size.h}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="w-full h-full border-0 pointer-events-auto"
+        />
+      )}
+    </div>
+  );
+}
+
 export default function ProductVideo({ product }: ProductVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -96,12 +159,9 @@ export default function ProductVideo({ product }: ProductVideoProps) {
     return (
       <section className="w-full mt-10 md:mt-24 px-4 sm:px-6 md:px-0">
         <div className="relative w-full max-w-[1080px] mx-auto aspect-video rounded-[20px] md:rounded-[26px] overflow-hidden bg-black shadow-lg">
-          <iframe
+          <ResponsiveEmbed
             src={finalEmbedUrl}
             title={product.Nome || "Vídeo Institucional do Produto"}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="w-full h-full border-0 pointer-events-auto"
           />
         </div>
       </section>
