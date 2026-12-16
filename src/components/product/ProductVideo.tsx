@@ -94,7 +94,7 @@ export default function ProductVideo({ product }: ProductVideoProps) {
     const finalEmbedUrl = `${embedUrl}${separator}enablejsapi=1&rel=0`;
 
     return (
-      <section className="w-full mt-16 md:mt-24 px-4 sm:px-6 md:px-0">
+      <section className="w-full mt-2 md:mt-24 px-4 sm:px-6 md:px-0">
         <div className="relative w-full max-w-[1080px] mx-auto aspect-video rounded-[20px] md:rounded-[26px] overflow-hidden bg-black shadow-lg">
           <iframe
             src={finalEmbedUrl}
@@ -164,7 +164,7 @@ export default function ProductVideo({ product }: ProductVideoProps) {
   };
 
   return (
-    <section className="w-full mt-16 md:mt-24 px-4 sm:px-6 md:px-0">
+    <section className="w-full mt-2 md:mt-24 px-4 sm:px-6 md:px-0">
       <div
         className="relative w-full max-w-[1080px] mx-auto aspect-video rounded-[20px] md:rounded-[26px] overflow-hidden bg-black shadow-lg group cursor-pointer"
         onClick={togglePlay}

@@ -8,8 +8,16 @@ interface ProductTechSpecsProps {
 
 type TabType = "especificacoes" | "medidas" | "dimensoes";
 
+/**
+ * Sem produto, não renderiza nada. A checagem fica aqui, fora do componente com hooks,
+ * para que os hooks do conteúdo sejam sempre chamados na mesma ordem (regra do React).
+ */
 export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
   if (!product) return null;
+  return <ProductTechSpecsConteudo product={product} />;
+}
+
+function ProductTechSpecsConteudo({ product }: ProductTechSpecsProps) {
 
   const title = product.Titulo_texto?.trim() || "";
   const textParagraphs: string[] = useMemo(() => {
@@ -55,11 +63,6 @@ export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
 
   const hasRightContent = availableTabs.length > 0;
 
-  // Se não houver absolutamente nenhum conteúdo (nem textos nem especificações), não renderiza a seção
-  if (!hasLeftContent && !hasRightContent) {
-    return null;
-  }
-
   // Estado da aba ativa (começa na primeira aba que existir)
   const [activeTab, setActiveTab] = useState<TabType>(availableTabs[0]?.id || "especificacoes");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -68,6 +71,9 @@ export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
   // Refs e indicador para o seletor em cápsula mobile
   const mobileTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [mobileIndicator, setMobileIndicator] = useState({ left: 0, width: 0, ready: false });
+
+  // Celular: "Especificações Técnicas" é um dropdown, fechado por padrão
+  const [isMobileSpecsOpen, setIsMobileSpecsOpen] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -106,7 +112,7 @@ export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
     }
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [activeTab, availableTabs]);
+  }, [activeTab, availableTabs, isMobileSpecsOpen]);
 
   // Itens da aba ativa (garantindo que se a aba ativa não estiver na lista, pega a primeira)
   const currentTabObj = availableTabs.find((t) => t.id === activeTab) || availableTabs[0];
@@ -116,6 +122,12 @@ export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
   const pairedRows: Array<[any, any?]> = [];
   for (let i = 0; i < activeItems.length; i += 2) {
     pairedRows.push([activeItems[i], activeItems[i + 1]]);
+  }
+
+  // Se não houver absolutamente nenhum conteúdo (nem textos nem especificações), não renderiza a seção.
+  // Fica depois de todos os hooks para respeitar a regra de hooks do React.
+  if (!hasLeftContent && !hasRightContent) {
+    return null;
   }
 
   return (
@@ -142,9 +154,39 @@ export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
 
       {hasRightContent && (
         <div className="block md:hidden w-full bg-[#F7F7F7] rounded-[16px] sm:rounded-[20px] p-4 sm:p-6">
-          <h2 className="text-[20px] font-heading font-bold text-[#000000] mb-3.5 leading-tight">
-            Especificações Técnicas
-          </h2>
+          {/* Cabeçalho clicável do dropdown */}
+          <button
+            type="button"
+            onClick={() => setIsMobileSpecsOpen((v) => !v)}
+            aria-expanded={isMobileSpecsOpen}
+            className="w-full flex items-center justify-between text-left cursor-pointer"
+          >
+            <h2 className="text-[20px] font-heading font-bold text-[#000000] leading-tight">
+              Especificações Técnicas
+            </h2>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`text-[#69736B] shrink-0 transition-transform duration-300 ${isMobileSpecsOpen ? "rotate-180" : ""}`}
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          {/* Conteúdo do dropdown (abas + itens) */}
+          <div
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+              isMobileSpecsOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+            }`}
+          >
+          <div className="overflow-hidden">
+          <div className="pt-3.5">
 
           {/* Seletor de abas em cápsula única com fundo preto deslizante */}
           {availableTabs.length > 1 && (
@@ -200,6 +242,9 @@ export default function ProductTechSpecs({ product }: ProductTechSpecsProps) {
                 </span>
               </div>
             ))}
+          </div>
+          </div>
+          </div>
           </div>
         </div>
       )}

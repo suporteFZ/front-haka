@@ -358,28 +358,30 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ProductHero product={product} />
           </div>
 
+          {/* Blocos sem conteúdo (ex.: produto sem banner) ficam ocultos com empty:hidden,
+              para não somar o espaçamento do grid (deixava um vão acima do vídeo) */}
           {/* 1. Banner 100% no Container */}
-          <div className="w-full order-2 md:order-3">
+          <div className="w-full order-2 md:order-3 empty:hidden">
             <ProductBanner product={product} />
           </div>
 
           {/* 2. Player de Vídeo Institucional */}
-          <div className="w-full order-3 md:order-6">
+          <div className="w-full order-3 md:order-6 empty:hidden">
             <ProductVideo product={product} />
           </div>
 
           {/* 3. Informações em Drop / Componentes em Detalhes */}
-          <div className="w-full order-4 md:order-5">
+          <div className="w-full order-4 md:order-5 empty:hidden">
             <ProductAccordion product={product} />
           </div>
 
           {/* 4. 50% Título e Texto + 50% Tabela Tabeada / Especificações Técnicas */}
-          <div className="w-full order-5 md:order-4">
+          <div className="w-full order-5 md:order-4 empty:hidden">
             <ProductTechSpecs product={product} />
           </div>
 
           {/* 5. Seção Compre Junto (no desktop fica logo abaixo do Hero; no mobile vem por último) */}
-          <div className="w-full order-6 md:order-2">
+          <div className="w-full order-6 md:order-2 empty:hidden">
             <ProductCompreJunto product={product} />
           </div>
 
