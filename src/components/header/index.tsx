@@ -33,6 +33,8 @@ export default function Header({ globalData }: HeaderProps) {
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Item do menu mobile que deve abrir já expandido (links de destaque do header sem Link próprio)
+  const [mobileMenuFocusId, setMobileMenuFocusId] = useState<number | null>(null);
   const { isCartOpen, setIsCartOpen } = useCart();
 
   useEffect(() => {
@@ -168,6 +170,13 @@ export default function Header({ globalData }: HeaderProps) {
             isSearchOpen={isSearchOpen}
             setIsSearchOpen={setIsSearchOpen}
             setIsMobileMenuOpen={setIsMobileMenuOpen}
+            onOpenMobileMenuAt={(id) => {
+              setMobileMenuFocusId(id);
+              setIsMobileMenuOpen(true);
+              setIsCartOpen(false);
+              setIsSearchOpen(false);
+              setActiveMenuId(null);
+            }}
           />
         </div>
       </header>
@@ -178,7 +187,9 @@ export default function Header({ globalData }: HeaderProps) {
         onClose={() => {
           setIsMobileMenuOpen(false);
           setIsCartOpen(false);
+          setMobileMenuFocusId(null);
         }}
+        focusItemId={mobileMenuFocusId}
         globalData={globalData}
         currentLogo={fallbackLogoPreta} // O painel branco sempre usa a logo preta
         logoSize={logoSize}

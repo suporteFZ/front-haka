@@ -14,6 +14,7 @@ interface TopNavProps {
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
   setIsMobileMenuOpen: (open: boolean) => void;
+  onOpenMobileMenuAt?: (id: number) => void;
 }
 
 export default function TopNav({
@@ -25,7 +26,8 @@ export default function TopNav({
   setActiveMenuId,
   isSearchOpen,
   setIsSearchOpen,
-  setIsMobileMenuOpen
+  setIsMobileMenuOpen,
+  onOpenMobileMenuAt
 }: TopNavProps) {
   const lenis = useLenis();
   const pathname = usePathname();
@@ -110,7 +112,30 @@ export default function TopNav({
 
       {/* LINKS DE DESTAQUE (Somente Mobile) */}
       <nav className={`flex md:hidden flex-1 justify-center gap-4 items-center px-[17px] font-small text-[12px] font-sans ${isCompactLayout ? "text-black" : "text-white"}`}>
-        {globalData.Menu_mobile?.filter((item: any) => item.Destaque).map((item: any) => (
+        {globalData.Menu_mobile?.filter((item: any) => item.Destaque).map((item: any) => {
+          const hasSublinks = Array.isArray(item.Sublinks) && item.Sublinks.length > 0;
+
+          // Sem Link próprio mas com Sublinks: abre o menu mobile já com os sublinks deste item expandidos
+          if (!item.Link && hasSublinks) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (onOpenMobileMenuAt) {
+                    onOpenMobileMenuAt(item.id);
+                  } else {
+                    setIsMobileMenuOpen(true);
+                  }
+                }}
+                className="cursor-pointer transition-opacity duration-300 hover:opacity-70"
+              >
+                {item.Nome}
+              </button>
+            );
+          }
+
+          return (
           <Link
             key={item.id}
             href={item.Link || "/"}
@@ -123,7 +148,8 @@ export default function TopNav({
           >
             {item.Nome}
           </Link>
-        ))}
+          );
+        })}
       </nav>
 
       {/* ÍCONES */}

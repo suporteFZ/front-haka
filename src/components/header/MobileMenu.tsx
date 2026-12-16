@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,12 +10,20 @@ interface MobileMenuProps {
   currentLogo: string;
   logoSize: number;
   contentWidth: string;
+  focusItemId?: number | null;
 }
 
-export default function MobileMenu({ isOpen, onClose, globalData, currentLogo, logoSize, contentWidth }: MobileMenuProps) {
+export default function MobileMenu({ isOpen, onClose, globalData, currentLogo, logoSize, contentWidth, focusItemId }: MobileMenuProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const router = useRouter();
+
+  // Aberto a partir de um link de destaque do header: já mostra os sublinks daquele item
+  useEffect(() => {
+    if (isOpen && focusItemId != null) {
+      setExpandedId(focusItemId);
+    }
+  }, [isOpen, focusItemId]);
 
   if (!globalData) return null;
 
