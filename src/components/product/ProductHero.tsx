@@ -1504,7 +1504,7 @@ export default function ProductHero({ product }: ProductHeroProps) {
                           <div
                             key={cfg.id ? `cfg-${cfg.id}` : `cfg-${cfg.Nome}-${cfg.Descricao || ""}-${idx}`}
                             data-selected={isSelected ? "true" : "false"}
-                            className={`flex items-center justify-between p-3 rounded-[8px] border text-left transition-all cursor-pointer min-h-[58px] ${isSelected
+                            className={`flex shrink-0 items-center justify-between p-3 rounded-[8px] border text-left transition-all cursor-pointer min-h-[58px] ${isSelected
                                 ? "border-stone-900 bg-stone-50/40 ring-1 ring-stone-900 shadow-2xs"
                                 : "border-stone-200 bg-white hover:border-stone-400 hover:bg-stone-50/50"
                               }`}
