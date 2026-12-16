@@ -1,4 +1,10 @@
 /**
+ * Regras de catálogo compartilhadas por listagens, busca e PDP.
+ * Principal: expandProductsForListing() transforma cada Configuração (modelo) de um
+ * produto em um card próprio, com categoria e galeria da configuração.
+ * Ver docs/05-funcionalidades/listagem-busca.md e docs/adr/0003-configuracao-vira-card.md
+ */
+/**
  * Compara se duas configurações são equivalentes.
  * Prioriza a comparação por ID único do Strapi.
  * Se não houver ID, compara por referência ou por Nome + Descricao + Codigo.
@@ -279,4 +285,41 @@ export function expandProductsForListing(
   }
 
   return result;
+}
+
+/**
+ * Coloca no topo da listagem os produtos escolhidos no campo "Produtos_destaque"
+ * da Categoria ou da Marca no Strapi, na mesma ordem em que foram arrastados no admin.
+ * Os demais produtos seguem na ordem normal da consulta, logo depois dos destaques.
+ * Funciona com cards expandidos por configuração: todos os cards do mesmo produto
+ * (mesmo documentId) sobem juntos, mantendo a ordem entre eles.
+ */
+export function prioritizeFeaturedProducts<T extends { documentId?: string }>(
+  products: T[],
+  featured: Array<{ documentId?: string } | null | undefined> | null | undefined
+): T[] {
+  if (!Array.isArray(products) || !Array.isArray(featured) || featured.length === 0) {
+    return products;
+  }
+
+  const rank = new Map<string, number>();
+  featured.forEach((item, idx) => {
+    const docId = item?.documentId;
+    if (docId && !rank.has(docId)) rank.set(docId, idx);
+  });
+  if (rank.size === 0) return products;
+
+  const destaque: Array<{ item: T; pos: number; idx: number }> = [];
+  const resto: T[] = [];
+  products.forEach((item, idx) => {
+    const pos = item?.documentId ? rank.get(item.documentId) : undefined;
+    if (pos === undefined) {
+      resto.push(item);
+    } else {
+      destaque.push({ item, pos, idx });
+    }
+  });
+
+  destaque.sort((a, b) => a.pos - b.pos || a.idx - b.idx);
+  return [...destaque.map((d) => d.item), ...resto];
 }

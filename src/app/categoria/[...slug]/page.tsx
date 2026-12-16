@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
-import { expandProductsForListing } from "@/utils/productUtils";
+import { expandProductsForListing, prioritizeFeaturedProducts } from "@/utils/productUtils";
 import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -64,7 +64,7 @@ async function getCategoryData(slug: string) {
     const url = getStrapiURL(
       `/api/categorias?filters[slug][$eq]=${encodeURIComponent(
         slug
-      )}&populate[Banner_desktop]=true&populate[Banner_mobile]=true&populate[categoria_pai][populate][categoria_pai]=true&populate[subcategorias]=true`
+      )}&populate[Banner_desktop]=true&populate[Banner_mobile]=true&populate[categoria_pai][populate][categoria_pai]=true&populate[subcategorias]=true&populate[Produtos_destaque][fields][0]=documentId`
     );
 
     const res = await fetchStrapi(url, { cache: "no-store" });
@@ -151,7 +151,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const subcategories = category.subcategorias || [];
   const subcategorySlugs = subcategories.map((s: any) => s.slug).filter(Boolean);
-  const products = await getCategoryProducts(currentSlug, subcategorySlugs);
+  // Produtos escolhidos no campo "Produtos_destaque" da categoria aparecem primeiro, na ordem do admin
+  const products = prioritizeFeaturedProducts(
+    await getCategoryProducts(currentSlug, subcategorySlugs),
+    category.Produtos_destaque
+  );
 
   const breadcrumbs = [
     { name: "Início", url: "/" },

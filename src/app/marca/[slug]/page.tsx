@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
-import { expandProductsForListing } from "@/utils/productUtils";
+import { expandProductsForListing, prioritizeFeaturedProducts } from "@/utils/productUtils";
 import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -19,7 +19,7 @@ async function getBrandData(slug: string) {
   try {
     const encoded = encodeURIComponent(slug);
     const url = getStrapiURL(
-      `/api/marcas?filters[$or][0][slug][$eqi]=${encoded}&filters[$or][1][Nome][$eqi]=${encoded}`
+      `/api/marcas?filters[$or][0][slug][$eqi]=${encoded}&filters[$or][1][Nome][$eqi]=${encoded}&populate[Produtos_destaque][fields][0]=documentId`
     );
 
     const res = await fetchStrapi(url, { cache: "no-store" });
@@ -120,7 +120,11 @@ export default async function BrandPage({ params }: BrandPageProps) {
     notFound();
   }
 
-  const products = await getBrandProducts(brand.slug || slug);
+  // Produtos escolhidos no campo "Produtos_destaque" da marca aparecem primeiro, na ordem do admin
+  const products = prioritizeFeaturedProducts(
+    await getBrandProducts(brand.slug || slug),
+    brand.Produtos_destaque
+  );
 
   const breadcrumbs = [
     { name: "Início", url: "/" },
