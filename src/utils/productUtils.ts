@@ -5,6 +5,33 @@
  * Ver docs/05-funcionalidades/listagem-busca.md e docs/adr/0003-configuracao-vira-card.md
  */
 /**
+ * Campos que as listagens (categoria, marca, catálogo e busca) pedem ao Strapi.
+ * Só o que expandProductsForListing usa para montar o card. Antes as listagens pediam
+ * tudo (populate=* em variações, configurações e grupos, com todos os formatos de imagem):
+ * ~5,5 MB para o catálogo inteiro; com esta lista, ~0,6 MB e resultado idêntico.
+ * Se o card passar a usar outro campo, acrescente-o aqui.
+ */
+const camposLista = (chave: string, campos: string[]) =>
+  campos.map((c, i) => `${chave}[${i}]=${c}`).join("&");
+
+export const CAMPOS_LISTAGEM = [
+  camposLista("fields", ["Nome", "slug", "Subtitulo", "Preco", "Preco_promocional", "Parcelas", "Ativo"]),
+  camposLista("populate[marca][fields]", ["Nome", "slug"]),
+  camposLista("populate[categorias][fields]", ["Nome", "slug"]),
+  camposLista("populate[Galeria][fields]", ["url", "alternativeText"]),
+  camposLista("populate[Foto_mais_vendidos][fields]", ["url", "alternativeText"]),
+  camposLista("populate[Configuracoes][fields]", ["Nome", "Codigo", "Descricao", "Preco", "Preco_promocional"]),
+  camposLista("populate[Configuracoes][populate][Galeria][fields]", ["url", "alternativeText"]),
+  camposLista("populate[Configuracoes][populate][categorias][fields]", ["Nome", "slug"]),
+  camposLista("populate[Grupos_variacao][fields]", ["Titulo"]),
+  camposLista("populate[Grupos_variacao][populate][Opcoes][fields]", ["Nome", "Preco", "Preco_promocional"]),
+  camposLista("populate[Grupos_variacao][populate][Opcoes][populate][Galeria][fields]", ["url", "alternativeText"]),
+  camposLista("populate[Variacoes][fields]", ["Nome_cor", "Preco", "Preco_promocional", "Preco_diferenciado"]),
+  camposLista("populate[Variacoes][populate][Miniatura][fields]", ["url"]),
+  camposLista("populate[Variacoes][populate][Galeria][fields]", ["url"]),
+].join("&");
+
+/**
  * Compara se duas configurações são equivalentes.
  * Prioriza a comparação por ID único do Strapi.
  * Se não houver ID, compara por referência ou por Nome + Descricao + Codigo.

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
-import { expandProductsForListing, prioritizeFeaturedProducts } from "@/utils/productUtils";
+import { expandProductsForListing, prioritizeFeaturedProducts, CAMPOS_LISTAGEM } from "@/utils/productUtils";
 import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -22,7 +22,7 @@ async function getBrandData(slug: string) {
       `/api/marcas?filters[$or][0][slug][$eqi]=${encoded}&filters[$or][1][Nome][$eqi]=${encoded}&populate[Produtos_destaque][fields][0]=documentId`
     );
 
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: 60 } });
     if (!res.ok) return null;
 
     const json = await res.json();
@@ -41,10 +41,10 @@ async function getBrandProducts(brandSlug: string): Promise<ProductCardItem[]> {
     const url = getStrapiURL(
       `/api/produtos?filters[marca][slug][$eqi]=${encodeURIComponent(
         brandSlug
-      )}&filters[Ativo][$ne]=false&pagination[pageSize]=100&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
+      )}&filters[Ativo][$ne]=false&pagination[pageSize]=100&${CAMPOS_LISTAGEM}`
     );
 
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: 60 } });
     if (!res.ok) return [];
 
     const json = await res.json();
@@ -57,10 +57,10 @@ async function getBrandProducts(brandSlug: string): Promise<ProductCardItem[]> {
         const nextUrl = getStrapiURL(
           `/api/produtos?filters[marca][slug][$eqi]=${encodeURIComponent(
             brandSlug
-          )}&filters[Ativo][$ne]=false&pagination[page]=${p}&pagination[pageSize]=100&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
+          )}&filters[Ativo][$ne]=false&pagination[page]=${p}&pagination[pageSize]=100&${CAMPOS_LISTAGEM}`
         );
         pagePromises.push(
-          fetchStrapi(nextUrl, { cache: "no-store" })
+          fetchStrapi(nextUrl, { next: { revalidate: 60 } })
             .then((r) => (r.ok ? r.json() : null))
             .then((d) => d?.data || [])
             .catch(() => [])

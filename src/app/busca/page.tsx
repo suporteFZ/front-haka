@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
-import { expandProductsForListing } from "@/utils/productUtils";
+import { expandProductsForListing, CAMPOS_LISTAGEM } from "@/utils/productUtils";
 
 // Resultados de busca não entram no Google (conteúdo duplicado das listagens); os links seguem valendo
 export const metadata: Metadata = {
@@ -33,10 +33,10 @@ async function getSearchProducts(query: string): Promise<ProductCardItem[]> {
     ].join("&");
 
     const url = getStrapiURL(
-      `/api/produtos?filters[Ativo][$ne]=false&${filterQuery}&pagination[pageSize]=100&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
+      `/api/produtos?filters[Ativo][$ne]=false&${filterQuery}&pagination[pageSize]=100&${CAMPOS_LISTAGEM}`
     );
 
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: 60 } });
     if (!res.ok) return [];
 
     const json = await res.json();
@@ -47,10 +47,10 @@ async function getSearchProducts(query: string): Promise<ProductCardItem[]> {
       const pagePromises = [];
       for (let p = 2; p <= totalPages; p++) {
         const nextUrl = getStrapiURL(
-          `/api/produtos?filters[Ativo][$ne]=false&${filterQuery}&pagination[page]=${p}&pagination[pageSize]=100&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
+          `/api/produtos?filters[Ativo][$ne]=false&${filterQuery}&pagination[page]=${p}&pagination[pageSize]=100&${CAMPOS_LISTAGEM}`
         );
         pagePromises.push(
-          fetchStrapi(nextUrl, { cache: "no-store" })
+          fetchStrapi(nextUrl, { next: { revalidate: 60 } })
             .then((r) => (r.ok ? r.json() : null))
             .then((d) => d?.data || [])
             .catch(() => [])

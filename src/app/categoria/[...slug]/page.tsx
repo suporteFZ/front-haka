@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi, getStrapiMedia } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
-import { expandProductsForListing, prioritizeFeaturedProducts } from "@/utils/productUtils";
+import { expandProductsForListing, prioritizeFeaturedProducts, CAMPOS_LISTAGEM } from "@/utils/productUtils";
 import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -71,7 +71,7 @@ async function getCategoryData(slug: string) {
       )}&populate[Banner_desktop]=true&populate[Banner_mobile]=true&populate[categoria_pai][populate][categoria_pai]=true&populate[subcategorias]=true&populate[Produtos_destaque][fields][0]=documentId`
     );
 
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: 60 } });
     if (!res.ok) return null;
 
     const json = await res.json();
@@ -102,10 +102,10 @@ async function getCategoryProducts(
     const filterQuery = orClauses.length > 0 ? `&${orClauses.join("&")}` : "";
 
     const url = getStrapiURL(
-      `/api/produtos?filters[Ativo][$ne]=false${filterQuery}&pagination[pageSize]=100&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
+      `/api/produtos?filters[Ativo][$ne]=false${filterQuery}&pagination[pageSize]=100&${CAMPOS_LISTAGEM}`
     );
 
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: 60 } });
     if (!res.ok) return [];
 
     const json = await res.json();
@@ -116,10 +116,10 @@ async function getCategoryProducts(
       const pagePromises = [];
       for (let p = 2; p <= totalPages; p++) {
         const nextUrl = getStrapiURL(
-          `/api/produtos?filters[Ativo][$ne]=false${filterQuery}&pagination[page]=${p}&pagination[pageSize]=100&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
+          `/api/produtos?filters[Ativo][$ne]=false${filterQuery}&pagination[page]=${p}&pagination[pageSize]=100&${CAMPOS_LISTAGEM}`
         );
         pagePromises.push(
-          fetchStrapi(nextUrl, { cache: "no-store" })
+          fetchStrapi(nextUrl, { next: { revalidate: 60 } })
             .then((r) => (r.ok ? r.json() : null))
             .then((d) => d?.data || [])
             .catch(() => [])
