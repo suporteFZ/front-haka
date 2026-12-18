@@ -14,6 +14,16 @@ import ProductCompreJunto from "@/components/product/ProductCompreJunto";
 import ProductRelated from "@/components/product/ProductRelated";
 import { ProductProvider } from "@/context/ProductContext";
 
+// Página guardada em cache e refeita em segundo plano a cada 60 s (ISR), igual à Home.
+// Antes cada clique esperava o Strapi (produto + relacionados) antes de abrir a página.
+export const revalidate = 60;
+const REVALIDAR_PDP = 60;
+// Lista vazia: nenhum produto é gerado no build; cada um é gerado na primeira visita e fica em cache.
+// Sem esta função o Next trata a rota como dinâmica e ignora o cache.
+export async function generateStaticParams() {
+  return [];
+}
+
 interface ProductPageProps {
   params: Promise<{
     slug: string;
@@ -98,7 +108,7 @@ async function getRelatedProducts(
       `/api/produtos?filters[Ativo][$ne]=false${categoryFilter}&pagination[pageSize]=24&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
     );
 
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: REVALIDAR_PDP } });
     let items: any[] = [];
     if (res.ok) {
       const json = await res.json();
@@ -120,7 +130,7 @@ async function getRelatedProducts(
           brandSlug
         )}&pagination[pageSize]=16&populate[Variacoes][populate]=*&populate[Configuracoes][populate]=*&populate[Grupos_variacao][populate][Opcoes][populate]=*&populate[marca]=true&populate[categorias]=true&populate[Galeria]=true&populate[Foto_mais_vendidos]=true`
       );
-      const brandRes = await fetchStrapi(brandUrl, { cache: "no-store" });
+      const brandRes = await fetchStrapi(brandUrl, { next: { revalidate: REVALIDAR_PDP } });
       if (brandRes.ok) {
         const brandJson = await brandRes.json();
         filtered = (brandJson.data || []).filter(
@@ -177,7 +187,7 @@ async function getProductData(slug: string) {
     });
 
     const url = getStrapiURL(`/api/produtos?${qs.toString()}`);
-    const res = await fetchStrapi(url, { cache: "no-store" });
+    const res = await fetchStrapi(url, { next: { revalidate: REVALIDAR_PDP } });
     if (!res.ok) return null;
 
     const json = await res.json();
@@ -216,7 +226,7 @@ async function getProductData(slug: string) {
         "populate[produtos_compre_junto][populate][Foto_mais_vendidos]": "true",
         "populate[produtos_compre_junto][populate][Galeria]": "true",
       });
-      const resFallback = await fetchStrapi(getStrapiURL(`/api/produtos?${qsFallback.toString()}`), { cache: "no-store" });
+      const resFallback = await fetchStrapi(getStrapiURL(`/api/produtos?${qsFallback.toString()}`), { next: { revalidate: REVALIDAR_PDP } });
       if (resFallback.ok) {
         const jsonFallback = await resFallback.json();
         if (jsonFallback.data && jsonFallback.data.length > 0) {
