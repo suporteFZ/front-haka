@@ -145,6 +145,24 @@ export default function MobileMenu({ isOpen, onClose, globalData, currentLogo, l
                             </Link>
                           </li>
                         ))}
+                        {/* Link opcional no fim dos sublinks (campos Texto_link_final / Link_final do item no Strapi) */}
+                        {typeof item.Link_final === "string" && item.Link_final.trim() && (() => {
+                          const href = item.Link_final.trim();
+                          const externo = /^https?:\/\//.test(href);
+                          return (
+                            <li>
+                              <Link
+                                href={href}
+                                onClick={onClose}
+                                target={externo ? "_blank" : undefined}
+                                rel={externo ? "noopener noreferrer" : undefined}
+                                className="inline-flex items-center gap-1.5 text-black font-sans font-semibold text-base hover:text-stone-500 transition-colors"
+                              >
+                                {item.Texto_link_final?.trim() || "Ver tudo"} <span aria-hidden="true">→</span>
+                              </Link>
+                            </li>
+                          );
+                        })()}
                       </ul>
                     </div>
                   )}
