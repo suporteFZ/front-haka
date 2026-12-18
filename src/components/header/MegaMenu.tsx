@@ -17,6 +17,12 @@ export default function MegaMenu({ isMegaMenuOpen, activeItem, onClose }: MegaMe
   const activeProdutos = activeItem.produtos_destaque?.filter((p: any) => p.Ativo !== false) || [];
   const hasProdutos = activeProdutos.length > 0;
 
+  // Link opcional embaixo dos produtos em destaque (campos Texto_link_destaque / Link_destaque do item no Strapi)
+  const linkDestaque = typeof activeItem.Link_destaque === "string" ? activeItem.Link_destaque.trim() : "";
+  const textoLinkDestaque =
+    (typeof activeItem.Texto_link_destaque === "string" && activeItem.Texto_link_destaque.trim()) || "Ver tudo";
+  const linkDestaqueExterno = /^https?:\/\//.test(linkDestaque);
+
   const hasAnyContent = hasCategorias || hasMarcas || hasLinks || hasProdutos;
   if (!hasAnyContent) return null;
 
@@ -132,6 +138,19 @@ export default function MegaMenu({ isMegaMenuOpen, activeItem, onClose }: MegaMe
                   );
                 })}
               </div>
+
+              {linkDestaque && (
+                <Link
+                  href={linkDestaque}
+                  onClick={onClose}
+                  target={linkDestaqueExterno ? "_blank" : undefined}
+                  rel={linkDestaqueExterno ? "noopener noreferrer" : undefined}
+                  className="group/vertudo inline-flex items-center gap-1.5 mt-4 text-[14px] font-sans font-medium text-black hover:text-stone-500 transition-colors"
+                >
+                  {textoLinkDestaque}
+                  <span className="transition-transform duration-300 group-hover/vertudo:translate-x-1">→</span>
+                </Link>
+              )}
             </div>
           )}
 
