@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
+import { useLenis } from "lenis/react";
 import { getStrapiMedia } from "@/utils/api";
 import { useProduct, VariationGroup, VariationOption, Revestimento, CorRevestimento, OpcaoMedida } from "@/context/ProductContext";
 import { ConfiguracaoItem, isConfigEqual } from "@/utils/productUtils";
@@ -183,6 +184,33 @@ export default function ProductHero({ product }: ProductHeroProps) {
   const [isConfiguracaoSectionOpen, setIsConfiguracaoSectionOpen] = useState(true);
   const [lastClickedConfiguracao, setLastClickedConfiguracao] = useState<ConfiguracaoItem | null>(null);
   const modelScrollRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
+
+  /**
+   * Ao trocar de modelo: atualiza ?config=&cfgId= na URL sem mexer na rolagem e, no celular,
+   * sobe SUAVEMENTE até a galeria para mostrar a foto nova (no desktop a galeria já fica ao lado).
+   * Importante: passar window.history.state (e não null) para o replaceState; com null o Next
+   * trata como navegação e joga a página para o topo de uma vez.
+   */
+  const aplicarModeloNaUrl = (cfg: ConfiguracaoItem) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    params.set("config", cfg.Nome);
+    if (cfg.id !== undefined && cfg.id !== null) {
+      params.set("cfgId", String(cfg.id));
+    } else {
+      params.delete("cfgId");
+    }
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params.toString()}`);
+
+    if (window.innerWidth < 768) {
+      if (lenis) {
+        lenis.scrollTo(0, { duration: 0.9 });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  };
 
   // Garante que, ao carregar ou trocar de modelo, o card selecionado fique visível na rolagem interna sem alterar o scroll da página
   useEffect(() => {
@@ -1516,17 +1544,7 @@ export default function ProductHero({ product }: ProductHeroProps) {
                               setLastClickedConfiguracao(cfg);
                               selectConfiguracao(cfg);
                               setActiveImageIndex(0);
-                              if (typeof window !== "undefined") {
-                                const params = new URLSearchParams(window.location.search);
-                                params.set("config", cfg.Nome);
-                                if (cfg.id !== undefined && cfg.id !== null) {
-                                  params.set("cfgId", String(cfg.id));
-                                } else {
-                                  params.delete("cfgId");
-                                }
-                                const newUrl = `${window.location.pathname}?${params.toString()}`;
-                                window.history.replaceState(null, "", newUrl);
-                              }
+                              aplicarModeloNaUrl(cfg);
                             }}
                             onKeyDown={(e) => {
                               if (e.key === "Enter" || e.key === " ") {
@@ -1536,17 +1554,7 @@ export default function ProductHero({ product }: ProductHeroProps) {
                                 setLastClickedConfiguracao(cfg);
                                 selectConfiguracao(cfg);
                                 setActiveImageIndex(0);
-                                if (typeof window !== "undefined") {
-                                  const params = new URLSearchParams(window.location.search);
-                                  params.set("config", cfg.Nome);
-                                  if (cfg.id !== undefined && cfg.id !== null) {
-                                    params.set("cfgId", String(cfg.id));
-                                  } else {
-                                    params.delete("cfgId");
-                                  }
-                                  const newUrl = `${window.location.pathname}?${params.toString()}`;
-                                  window.history.replaceState(null, "", newUrl);
-                                }
+                                aplicarModeloNaUrl(cfg);
                               }
                             }}
                           >
