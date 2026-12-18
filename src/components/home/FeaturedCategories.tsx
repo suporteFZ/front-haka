@@ -12,6 +12,17 @@ interface CategoryData {
   Texto: string;
   Banner_desktop?: { url: string };
   Banner_mobile?: { url: string };
+  /** Endereço fixo do card (campo Link_personalizado da Categoria no Strapi). Ex.: "/categoria" */
+  Link_personalizado?: string | null;
+}
+
+/**
+ * Destino do card: o Link_personalizado da categoria, se preenchido (ex.: "/categoria" para o
+ * catálogo completo enquanto a categoria não tem produtos); senão, a página da categoria.
+ */
+function linkDaCategoria(cat: CategoryData): string {
+  const personalizado = cat.Link_personalizado?.trim();
+  return personalizado || `/categoria/${cat.slug}`;
 }
 
 interface FeaturedCategoriesProps {
@@ -48,6 +59,8 @@ export default function FeaturedCategories({ data }: FeaturedCategoriesProps) {
             // O fallback para mobile é o Banner_mobile se existir
             const imgDesktop = getStrapiMedia(cat.Banner_desktop?.url);
             const imgMobile = getStrapiMedia(cat.Banner_mobile?.url) || imgDesktop;
+            const href = linkDaCategoria(cat);
+            const externo = /^https?:\/\//.test(href);
 
             return (
               <div
@@ -56,7 +69,12 @@ export default function FeaturedCategories({ data }: FeaturedCategoriesProps) {
                 className="group relative overflow-hidden rounded-2xl transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] flex-none w-[60vw] sm:w-[320px] aspect-[3/4] md:aspect-auto md:w-auto md:[flex:var(--desktop-flex)] snap-center"
                 style={{ "--desktop-flex": isActive ? 2.0625 : 1 } as React.CSSProperties}
               >
-                <Link href={`/categoria/${cat.slug}`} className="block w-full h-full">
+                <Link
+                  href={href}
+                  target={externo ? "_blank" : undefined}
+                  rel={externo ? "noopener noreferrer" : undefined}
+                  className="block w-full h-full"
+                >
                   {/* Imagem Desktop */}
                   {imgDesktop && (
                     <Image
