@@ -1,8 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
 import { expandProductsForListing } from "@/utils/productUtils";
+
+// Resultados de busca não entram no Google (conteúdo duplicado das listagens); os links seguem valendo
+export const metadata: Metadata = {
+  title: "Busca | Haka",
+  robots: { index: false, follow: true },
+};
 
 interface SearchPageProps {
   searchParams: Promise<{

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getStrapiURL, fetchStrapi, getStrapiMedia } from "@/utils/api";
-import { SITE_URL, generateProductSchema, generateBreadcrumbSchema } from "@/utils/seo";
+import { SITE_URL, generateProductSchema, generateBreadcrumbSchema, descricaoProduto } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import ProductHero from "@/components/product/ProductHero";
 import ProductBanner from "@/components/product/ProductBanner";
@@ -250,9 +250,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     (Array.isArray(product.Galeria) && product.Galeria[0]?.url);
   const imageUrl = rawImage ? getStrapiMedia(rawImage) : `${SITE_URL}/icon.png`;
 
-  const description =
-    product.Subtitulo ||
-    `Conheça a cadeira ergonômica ${product.Nome} da Haka. Design inteligente, ergonomia avançada e conforto para ambientes corporativos de alta performance.`;
+  const description = descricaoProduto(product);
 
   return {
     title: `${product.Nome} | Haka - Ergonomia Corporativa`,

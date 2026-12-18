@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
+import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import { getStrapiURL, getStrapiMedia, fetchStrapi } from "@/utils/api";
 import JsonLd from "@/components/seo/JsonLd";
 import Configurador from "@/components/orcamento/Configurador";
@@ -17,7 +17,7 @@ import { CONFIG_PADRAO, type ConfigOrcamento, type Tabela, tabelaValida } from "
  */
 
 export const metadata: Metadata = {
-  title: "Monte seu orçamento",
+  title: "Monte seu orçamento | Haka",
   description:
     "Escolha o produto, a medida e as cores, veja o preço na hora e envie seu pedido de orçamento direto pelo WhatsApp.",
   alternates: {
@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/orcamentos`,
     siteName: "Haka",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

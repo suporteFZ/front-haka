@@ -1,3 +1,9 @@
+/**
+ * Home (/). Cache de 60 s. Seções vêm da Página Home do Strapi; a ORDEM das seções
+ * é definida no JSX abaixo (não é editável pelo painel).
+ * Se a Home não vier do Strapi configurado, tenta direto na produção.
+ * Ver docs/05-funcionalidades/home.md
+ */
 import type { Metadata } from "next";
 import HeroBanner from "@/components/home/HeroBanner";
 import FeaturedCategories from "@/components/home/FeaturedCategories";
@@ -8,8 +14,8 @@ import BestSellers from "@/components/home/BestSellers";
 import Catalog from "@/components/home/Catalog";
 import ProjectsCall, { ProjetoItem } from "@/components/home/ProjectsCall";
 import BlogCall from "@/components/home/BlogCall";
-import { PostItem, FALLBACK_POSTS } from "@/data/blog";
-import { getStrapiURL, fetchStrapi } from "@/utils/api";
+import { PostItem } from "@/data/blog";
+import { STRAPI_PRODUCAO_URL, getStrapiURL, fetchStrapi } from "@/utils/api";
 import { expandProductsForListing } from "@/utils/productUtils";
 import { SITE_URL, DEFAULT_DESCRIPTION } from "@/utils/seo";
 
@@ -54,7 +60,7 @@ async function getHomeData() {
 
   // Fallback para o endpoint remoto caso a Home local não tenha sido preenchida no Strapi
   try {
-    const prodRes = await fetch(`https://haka-admin.fzcommerce.com.br${query}`, { next: { revalidate: 60 } });
+    const prodRes = await fetch(`${STRAPI_PRODUCAO_URL}${query}`, { next: { revalidate: 60 } });
     if (prodRes.ok) {
       const json = await prodRes.json();
       if (json?.data) return json.data;
@@ -82,7 +88,7 @@ async function getBestSellers() {
   }
 
   try {
-    const prodRes = await fetch(`https://haka-admin.fzcommerce.com.br${query}`, { next: { revalidate: 60 } });
+    const prodRes = await fetch(`${STRAPI_PRODUCAO_URL}${query}`, { next: { revalidate: 60 } });
     if (prodRes.ok) {
       const json = await prodRes.json();
       if (json?.data && json.data.length > 0) return json.data;
@@ -110,7 +116,7 @@ async function getCatalogProducts() {
   }
 
   try {
-    const prodRes = await fetch(`https://haka-admin.fzcommerce.com.br${query}`, { next: { revalidate: 60 } });
+    const prodRes = await fetch(`${STRAPI_PRODUCAO_URL}${query}`, { next: { revalidate: 60 } });
     if (prodRes.ok) {
       const json = await prodRes.json();
       return expandProductsForListing(json?.data || []);

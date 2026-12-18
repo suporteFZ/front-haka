@@ -1,6 +1,11 @@
+/**
+ * SEO/GEO: SITE_URL (NEXT_PUBLIC_SITE_URL, padrão https://hakacadeiras.com.br) e geradores
+ * de JSON-LD (Organization, WebSite, Product, BlogPosting, FurnitureStore, BreadcrumbList).
+ * Ver docs/05-funcionalidades/layout-menus-seo.md
+ */
 import { getStrapiMedia } from "./api";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://haka.com.br";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://hakacadeiras.com.br";
 export const SITE_NAME = "Haka | Ergonomia e Design Corporativo";
 export const DEFAULT_DESCRIPTION =
   "Especialista em cadeiras ergonômicas de alta performance, mobiliário corporativo inteligente e soluções de bem-estar para escritórios e home office. Atendimento corporativo em todo o Brasil.";
@@ -14,53 +19,108 @@ export function absoluteUrl(path = ""): string {
   return `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
+/** Imagem padrão de compartilhamento (og:image) para páginas sem imagem própria */
+export const DEFAULT_OG_IMAGE = {
+  url: `${SITE_URL}/icon.png`,
+  width: 800,
+  height: 800,
+  alt: "Haka Ergonomia Corporativa",
+};
+
+/** Texto puro (sem markdown/HTML), em uma linha, cortado em `max` caracteres sem quebrar palavra */
+export function textoCurto(texto: string | null | undefined, max = 160): string {
+  const limpo = String(texto || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[#*_`>\[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (limpo.length <= max) return limpo;
+  const corte = limpo.slice(0, max - 1);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), 0) || corte.length).trim()}…`;
+}
+
+/**
+ * Descrição de produto para <meta description> e JSON-LD: subtítulo + começo do texto do produto,
+ * até ~160 caracteres. Sem nenhum dos dois, um texto genérico com o nome.
+ */
+export function descricaoProduto(product: any): string {
+  const subtitulo = textoCurto(product?.Subtitulo, 160);
+  const texto = textoCurto(product?.Texto || product?.Descricao, 300);
+  let desc = subtitulo;
+  if (texto && desc.length < 120) {
+    desc = desc ? `${desc.replace(/[.!?…]$/, "")}. ${texto}` : texto;
+  }
+  desc = textoCurto(desc, 160);
+  return (
+    desc ||
+    `Conheça a cadeira ergonômica ${product?.Nome} da Haka. Design inteligente, ergonomia avançada e conforto para ambientes corporativos.`
+  );
+}
+
+/** "+55 (45) 3379-1891" -> "+55-45-3379-1891" (formato aceito pelo schema.org) */
+function telefoneSchema(valor?: string | null): string | undefined {
+  const digitos = String(valor || "").replace(/\D/g, "");
+  if (digitos.length < 10) return undefined;
+  const d = digitos.startsWith("55") ? digitos.slice(2) : digitos;
+  return `+55-${d.slice(0, 2)}-${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+}
+
 /**
  * 1. Schema.org: Organization
- * Representa a empresa, dados de contato, redes e autoridade (GEO e Google Knowledge Graph)
+ * Dados de contato e redes vêm do Global do Strapi (Footer.telefone/email/cidade/redes_sociais,
+ * Whatsapp_numero). Nada de valores inventados: campo vazio no Strapi = campo omitido aqui.
  */
 export function generateOrganizationSchema(globalData?: any) {
   const logoUrl = globalData?.Logo?.url
     ? getStrapiMedia(globalData.Logo.url)
     : absoluteUrl("/icon.png");
 
+  const footer = globalData?.Footer || {};
+  const telefone = telefoneSchema(footer.telefone || globalData?.Whatsapp_numero);
+  const email = footer.email || undefined;
+  const sameAs: string[] = Array.isArray(footer.redes_sociais)
+    ? footer.redes_sociais
+        .map((r: any) => r?.Link_rede || r?.Link || r?.Url)
+        .filter((u: any) => typeof u === "string" && /^https?:\/\//.test(u))
+    : [];
+  const [cidade, uf] = String(footer.cidade || "")
+    .split(/\s*[-–\/]\s*/)
+    .map((p) => p.trim());
+
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    name: "Haka Ergonomia & Design Corporativo",
-    legalName: "Haka Mobiliário e Ergonomia Ltda",
+    name: "Haka",
+    alternateName: "Haka Cadeiras",
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
       url: logoUrl,
-      caption: "Haka Ergonomia",
+      caption: "Haka",
     },
     image: logoUrl,
     description: DEFAULT_DESCRIPTION,
-    email: "contato@haka.com.br",
-    telephone: "+55-45-99999-9999",
-    sameAs: [
-      "https://www.instagram.com/hakaergonomia",
-      "https://www.linkedin.com/company/haka-ergonomia",
-    ],
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        telephone: "+55-45-99999-9999",
-        contactType: "customer service",
-        areaServed: "BR",
-        availableLanguage: ["Portuguese"],
-      },
-      {
-        "@type": "ContactPoint",
-        telephone: "+55-45-99999-9999",
-        contactType: "sales",
-        areaServed: "BR",
-        availableLanguage: ["Portuguese"],
-      },
-    ],
+    ...(email ? { email } : {}),
+    ...(telefone ? { telephone: telefone } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(telefone
+      ? {
+          contactPoint: [
+            {
+              "@type": "ContactPoint",
+              telephone: telefone,
+              contactType: "sales",
+              areaServed: "BR",
+              availableLanguage: ["Portuguese"],
+            },
+          ],
+        }
+      : {}),
     address: {
       "@type": "PostalAddress",
+      ...(cidade ? { addressLocality: cidade } : {}),
+      ...(uf ? { addressRegion: uf } : {}),
       addressCountry: "BR",
     },
   };
@@ -137,9 +197,7 @@ export function generateProductSchema(product: any) {
     "@id": `${productUrl}#product`,
     name: product.Nome,
     image: images.length > 0 ? Array.from(new Set(images)) : [absoluteUrl("/icon.png")],
-    description:
-      product.Subtitulo ||
-      `Cadeira ergonômica corporativa ${product.Nome} da Haka. Design inteligente e ergonomia de alta performance.`,
+    description: descricaoProduto(product),
     sku: `HAKA-${product.id || product.slug}`,
     brand: {
       "@type": "Brand",
@@ -149,19 +207,20 @@ export function generateProductSchema(product: any) {
       Array.isArray(product.categorias) && product.categorias.length > 0
         ? product.categorias[0].Nome
         : "Cadeiras Ergonômicas",
-    offers: {
-      "@type": "Offer",
-      url: productUrl,
-      priceCurrency: "BRL",
-      price: finalPrice > 0 ? finalPrice.toFixed(2) : "0.00",
-      priceValidUntil: "2027-12-31",
-      availability: "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-      seller: {
-        "@type": "Organization",
-        name: "Haka",
-      },
-    },
+    // Produtos "Sob consulta" (sem preço) não levam oferta: preço 0 seria lido como produto grátis
+    ...(finalPrice > 0
+      ? {
+          offers: {
+            "@type": "Offer",
+            url: productUrl,
+            priceCurrency: "BRL",
+            price: finalPrice.toFixed(2),
+            availability: "https://schema.org/InStock",
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@id": `${SITE_URL}/#organization` },
+          },
+        }
+      : {}),
   };
 }
 

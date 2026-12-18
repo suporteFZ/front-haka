@@ -3,9 +3,9 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getStrapiURL, getStrapiMedia } from "@/utils/api";
-import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
+import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
-import { PostItem, FALLBACK_POSTS } from "@/data/blog";
+import { PostItem } from "@/data/blog";
 
 export const revalidate = 60;
 
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/blog`,
     siteName: "Haka Blog",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

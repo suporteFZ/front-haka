@@ -1,3 +1,9 @@
+/**
+ * Layout raiz: busca /api/global (cache 120 s) para header, menus e rodapé, define
+ * metadados padrão e JSON-LD da organização, e monta
+ * CartProvider > SmoothScrolling > Header + main + Footer.
+ * Ver docs/05-funcionalidades/layout-menus-seo.md
+ */
 import type { Metadata } from "next";
 import { Arimo } from "next/font/google";
 import localFont from "next/font/local";
@@ -52,7 +58,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "Haka | Ergonomia e Mobiliário Corporativo de Alta Performance",
-    template: "%s | Haka",
+    // As páginas já trazem a marca no título ("Yon | Haka - ..."); o template não repete "| Haka"
+    template: "%s",
   },
   description: DEFAULT_DESCRIPTION,
   keywords: [

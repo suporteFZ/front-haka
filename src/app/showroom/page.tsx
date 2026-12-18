@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { getStrapiURL } from "@/utils/api";
 import { PaginaShowroomData, FALLBACK_SHOWROOM } from "@/data/showroom";
 import ShowroomView from "@/components/showroom/ShowroomView";
-import { SITE_URL, generateShowroomSchema, generateBreadcrumbSchema } from "@/utils/seo";
+import { SITE_URL, generateShowroomSchema, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/showroom`,
     siteName: "Haka",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

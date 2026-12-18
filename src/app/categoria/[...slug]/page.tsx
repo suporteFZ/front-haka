@@ -1,11 +1,11 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getStrapiURL, fetchStrapi } from "@/utils/api";
+import { getStrapiURL, fetchStrapi, getStrapiMedia } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
 import { expandProductsForListing, prioritizeFeaturedProducts } from "@/utils/productUtils";
-import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
+import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
 interface CategoryPageProps {
@@ -36,6 +36,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     `Confira a linha completa de ${category.Nome} da Haka. Soluções ergonômicas de alta performance para ambientes de trabalho corporativos.`;
 
   const canonicalPath = `/categoria/${slug.join("/")}`;
+  const bannerUrl = getStrapiMedia(category.Banner_desktop?.url || category.Banner_mobile?.url);
+  const ogImage = bannerUrl ? { url: bannerUrl, alt: category.Nome } : DEFAULT_OG_IMAGE;
 
   return {
     title,
@@ -49,11 +51,13 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       url: `${SITE_URL}${canonicalPath}`,
       siteName: "Haka",
       type: "website",
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage.url],
     },
   };
 }

@@ -5,7 +5,7 @@ import { getStrapiURL, fetchStrapi } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
 import { expandProductsForListing, prioritizeFeaturedProducts } from "@/utils/productUtils";
-import { SITE_URL, generateBreadcrumbSchema } from "@/utils/seo";
+import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
 interface BrandPageProps {
@@ -103,6 +103,7 @@ export async function generateMetadata({
       url: `${SITE_URL}/marca/${slug}`,
       siteName: "Haka",
       type: "website",
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

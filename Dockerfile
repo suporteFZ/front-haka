@@ -15,8 +15,14 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
-ARG NEXT_PUBLIC_STRAPI_URL=https://haka-admin.fzcommerce.com.br
+ARG NEXT_PUBLIC_STRAPI_URL=https://admin.hakacadeiras.com.br
 ENV NEXT_PUBLIC_STRAPI_URL=$NEXT_PUBLIC_STRAPI_URL
+# Domínio canônico (SEO, sitemap, robots). Mude no build para o domínio real em produção.
+ARG NEXT_PUBLIC_SITE_URL=https://hakacadeiras.com.br
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+# Hosts extras de imagem (ex.: domínio próprio do R2), separados por vírgula
+ARG NEXT_IMAGE_HOSTS=
+ENV NEXT_IMAGE_HOSTS=$NEXT_IMAGE_HOSTS
 
 RUN npm run build
 
@@ -26,7 +32,10 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_STRAPI_URL=https://haka-admin.fzcommerce.com.br
+ARG NEXT_PUBLIC_STRAPI_URL=https://admin.hakacadeiras.com.br
+ENV NEXT_PUBLIC_STRAPI_URL=$NEXT_PUBLIC_STRAPI_URL
+ARG NEXT_PUBLIC_SITE_URL=https://hakacadeiras.com.br
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs

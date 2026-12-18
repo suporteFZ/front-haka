@@ -1,7 +1,7 @@
 /**
  * Regra de bloqueio de indexação (noindex) por ambiente. Usada pelo proxy (src/proxy.ts).
  * Bloqueia quando NOINDEX="true", ou quando NOINDEX não é "false" e o endereço acessado
- * é diferente do domínio oficial (NEXT_PUBLIC_SITE_URL, padrão https://haka.com.br).
+ * é diferente do domínio oficial (NEXT_PUBLIC_SITE_URL, padrão https://hakacadeiras.com.br).
  * Ver docs/05-funcionalidades/layout-menus-seo.md.
  */
 

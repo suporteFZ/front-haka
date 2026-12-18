@@ -5,7 +5,7 @@ import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
 import { expandProductsForListing } from "@/utils/productUtils";
 
-import { SITE_URL } from "@/utils/seo";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/utils/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/categoria`,
     siteName: "Haka",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
