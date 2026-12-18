@@ -9,6 +9,7 @@ import { Arimo } from "next/font/google";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import NavigationSkeleton from "@/components/common/NavigationSkeleton";
 import Header from "@/components/header";
 import Footer from "@/components/Footer";
 import {
@@ -162,6 +163,7 @@ export default async function RootLayout({
         <CartProvider>
           <SmoothScrolling>
             <Header globalData={globalData} />
+            <NavigationSkeleton />
             <main className="flex-1 w-full flex flex-col">{children}</main>
             <Footer globalData={globalData} />
           </SmoothScrolling>

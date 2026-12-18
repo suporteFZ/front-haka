@@ -1,7 +1,7 @@
 /**
- * Esqueletos mostrados enquanto a página carrega (usados pelos loading.tsx).
- * Assim o clique leva o visitante na hora para a página nova, com os blocos
- * "piscando" no lugar dos produtos, em vez de ficar parado na página anterior.
+ * Esqueletos mostrados enquanto a página carrega (usados pelo NavigationSkeleton).
+ * Assim o clique já mostra a página nova, com os blocos "piscando" no lugar dos
+ * produtos, em vez de ficar parado na página anterior.
  * As medidas seguem ProductListing / ProductCard e a página de produto.
  */
 
