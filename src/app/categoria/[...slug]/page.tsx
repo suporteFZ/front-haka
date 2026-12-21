@@ -5,7 +5,7 @@ import { getStrapiURL, fetchStrapi, getStrapiMedia } from "@/utils/api";
 import ProductListing from "@/components/common/ProductListing";
 import { ProductCardItem } from "@/components/common/ProductCard";
 import { expandProductsForListing, prioritizeFeaturedProducts, CAMPOS_LISTAGEM } from "@/utils/productUtils";
-import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE } from "@/utils/seo";
+import { SITE_URL, generateBreadcrumbSchema, DEFAULT_OG_IMAGE, textoCurto } from "@/utils/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
 interface CategoryPageProps {
@@ -30,9 +30,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
   }
 
-  const title = `${category.Nome} | Haka - Ergonomia Corporativa`;
+  // Subcategoria leva o nome da categoria-pai (ex.: "Bee - Cavaletti | Haka"): cada linha tem um produto
+  // com o mesmo nome, e os dois tinham o mesmo <title> (105 títulos duplicados no rastreamento).
+  const pai = category.categoria_pai?.Nome;
+  const title = pai ? `${category.Nome} - ${pai} | Haka` : `${category.Nome} | Haka - Ergonomia Corporativa`;
   const description =
-    category.Texto ||
+    textoCurto(category.Texto) ||
     `Confira a linha completa de ${category.Nome} da Haka. Soluções ergonômicas de alta performance para ambientes de trabalho corporativos.`;
 
   const canonicalPath = `/categoria/${slug.join("/")}`;

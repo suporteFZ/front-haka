@@ -8,7 +8,7 @@ import { getStrapiMedia } from "./api";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://hakacadeiras.com.br";
 export const SITE_NAME = "Haka | Ergonomia e Design Corporativo";
 export const DEFAULT_DESCRIPTION =
-  "Especialista em cadeiras ergonômicas de alta performance, mobiliário corporativo inteligente e soluções de bem-estar para escritórios e home office. Atendimento corporativo em todo o Brasil.";
+  "Cadeiras ergonômicas de alta performance e mobiliário corporativo para escritórios e home office, com atendimento corporativo em todo o Brasil.";
 
 /**
  * Retorna URL absoluta segura baseada no SITE_URL

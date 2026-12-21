@@ -168,9 +168,10 @@ export default function SearchPanel({ isSearchOpen, onClose, maisBuscados }: Sea
         ) : (
           maisBuscados && maisBuscados.length > 0 && (
             <div>
-              <h3 className="text-black font-bold text-[13px] md:text-[14px] mb-3.5 tracking-tight font-sans">
+              {/* <p> e não <h3>: é um rótulo e vinha antes do h1 da página (aviso de ordem de títulos) */}
+              <p className="text-black font-bold text-[13px] md:text-[14px] mb-3.5 tracking-tight font-sans">
                 Mais buscados:
-              </h3>
+              </p>
               <ul className="flex flex-col gap-2.5">
                 {maisBuscados.map((termo: any) => {
                   const href =

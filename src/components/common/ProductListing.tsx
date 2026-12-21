@@ -903,6 +903,8 @@ export default function ProductListing({
         {/* Grade de Produtos (2 colunas no Mobile, 4 colunas no Desktop) */}
         {displayedProducts.length > 0 ? (
           <>
+            {/* Título só para leitores de tela e buscadores: os nomes nos cards são h3 e não podem vir logo depois do h1 */}
+            <h2 className="sr-only">Produtos</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 mt-6 md:mt-10">
               {displayedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />

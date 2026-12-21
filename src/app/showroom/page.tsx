@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Nosso Showroom | Haka Ergonomia Corporativa",
   description:
-    "Conheça o showroom físico da Haka. Um espaço imersivo onde design, ergonomia e conforto se encontram para você vivenciar cadeiras e mobiliário corporativo de alta performance.",
+    "Conheça o showroom da Haka: um espaço para experimentar cadeiras ergonômicas e mobiliário corporativo de alta performance antes de escolher.",
   alternates: {
     canonical: "/showroom",
   },
