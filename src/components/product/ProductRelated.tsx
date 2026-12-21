@@ -99,10 +99,12 @@ export default function ProductRelated({
       </div>
 
       {/* Carrossel de Cards com Snap e Rolagem Fluida (Scrollbar nativa oculta) */}
+      {/* scroll-px igual ao px: sem isso o snap empurra o carrossel 16 px ao carregar, o Chrome conta como rolagem
+          e para de medir o LCP (PageSpeed dava NO_LCP em toda página de produto) */}
       <div
         ref={sliderRef}
         onScroll={checkScroll}
-        className="flex items-stretch gap-4 md:gap-6 overflow-x-auto scrollbar-hide no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-mandatory py-2 px-4 sm:px-6 md:px-0"
+        className="flex items-stretch gap-4 md:gap-6 overflow-x-auto scrollbar-hide no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 md:scroll-px-0 py-2 px-4 sm:px-6 md:px-0"
       >
         {products.map((item) => (
           <div
